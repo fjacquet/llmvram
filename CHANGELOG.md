@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Inkling 2 Mini (Thinking Machines, 26.4B MoE, 3.4B active, 1M context). It is a looped transformer: the new optional `loop` field (`core_layers`, `passes`) makes a step visit 48 layers instead of 24, scaling decode weight reads, linear FLOPs, the launch floor and per-layer communication; KV and the layer mix count one cache per pass (8 full, 40 sliding). Native NVFP4/MXFP8 checkpoint 18.19 GiB, GGUF from bartowski (ADR 0013).
+- Not added: Amazon Ergo has no in-tree vLLM class yet (PR 71117 open, ADR 0011).
+
 ## [2.3.0] - 2026-11-23
 
 ### Fixed

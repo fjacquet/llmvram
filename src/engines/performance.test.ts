@@ -24,7 +24,7 @@ import { calculateKVCacheVRAM, calculateLinearStateVRAM } from './kv-cache'
 import { DEFAULT_KV_TIER, kvTierSummary } from './kv-tier'
 import { calculateMultiGPUVRAM, resolveInterconnect } from './multi-gpu'
 import { calculateMultiNodeVRAM } from './multi-node'
-import { estimatePerformance, expertAllToAllSeconds } from './performance'
+import { estimatePerformance, expertAllToAllSeconds, layerVisits } from './performance'
 import { calculateModelWeightVRAM } from './quantization'
 import type { FabricType, MultiGPUVRAMBreakdown, QuantizationFormat } from './types'
 
@@ -2122,5 +2122,38 @@ describe('decode step floor per layer', () => {
       p.tokensPerSecond.mul(decodeEfficiency(1)).toNumber(),
       9,
     )
+  })
+})
+
+describe('looped models (loop)', () => {
+  // 24 layers, the middle 12 run 3 times: 48 visits, so every visit-scaled term doubles
+  const looped: Model = { ...tiny_1b_model, loop: { core_layers: 12, passes: 3 } }
+  const run = (model: Model, sequenceLength = 128) =>
+    estimatePerformance({
+      model,
+      gpu: h100_80gb_sxm,
+      quantization: 'fp16',
+      sequenceLength,
+      batchSize: 1,
+    })
+
+  it('counts visits: layers plus the core x (passes - 1)', () => {
+    expect(layerVisits(tiny_1b_model)).toBe(24)
+    expect(layerVisits(looped)).toBe(48)
+  })
+
+  it('reads the weights once per visit: decode ceiling about halves (the KV read does not scale)', () => {
+    const ratio = run(looped).tokensPerSecond.div(run(tiny_1b_model).tokensPerSecond).toNumber()
+    expect(ratio).toBeGreaterThan(0.45)
+    expect(ratio).toBeLessThan(0.52)
+  })
+
+  it('doubles the linear prefill time and applies the launch floor per visit', () => {
+    // short prompt: the attention term is negligible, prefill is the linear term
+    const ratio = run(looped, 128).prefillSeconds?.div(run(tiny_1b_model, 128).prefillSeconds ?? 1)
+    expect(ratio?.toNumber()).toBeGreaterThan(1.95)
+    expect(ratio?.toNumber()).toBeLessThanOrEqual(2)
+    const floor = 1 / (48 * DECODE_LAYER_FLOOR_SECONDS)
+    expect(run(looped).expected.tokensPerSecond.toNumber()).toBeLessThanOrEqual(floor + 1e-9)
   })
 })

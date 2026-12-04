@@ -244,6 +244,11 @@ describe('Model Database Validation', () => {
       'openai-gpt-oss-20b': 12288, // 12 dense of 24
       'meta-llama-llama-4-scout': 24576, // 12 global NoPE of 48, 8 kv x 128 x 2
       'meta-llama-llama-4-maverick': 24576,
+      // Inkling 2 (looped): 4 global layers [5, 11, 17, 23]; layers 11 and 17 sit in the core [6, 18)
+      // that runs 3 passes, each pass with its own KV (vLLM loop_share_cache defaults False; HF
+      // inkling2_loop cache_offset = num_hidden_layers + (loop_idx - 1) x core layers - loop_start):
+      // 1 + 3 + 3 + 1 = 8 visits x 8 kv x 128 x 2
+      'thinkingmachines-inkling-2-mini': 16384,
     }
     // One assertion in both directions: every id in the map carries that value, and no
     // model outside the map carries the field at all. Names the offending model on failure.
@@ -256,6 +261,12 @@ describe('Model Database Validation', () => {
         ]),
     )
     expect(actual).toEqual(EXOTIC_KV)
+  })
+
+  it('Inkling 2 Mini loops layers 6-17 three times (config loop_config, card: 3.4B active)', () => {
+    const m = modelsData.find((x) => x.id === 'thinkingmachines-inkling-2-mini')
+    expect(m?.loop).toEqual({ core_layers: 12, passes: 3 })
+    expect(m?.active_parameters_billion).toBe(3.4)
   })
 
   it('records the sliding-window layers of exactly the windowed models', () => {
@@ -277,6 +288,8 @@ describe('Model Database Validation', () => {
       'openai-gpt-oss-20b': [12288, 128],
       'meta-llama-llama-4-scout': [73728, 8192], // 36 chunked-local layers, chunk 8192
       'meta-llama-llama-4-maverick': [73728, 8192],
+      // 20 local layers, window sliding_window_size 1024: 5 + 10 x 3 + 5 = 40 visits x 8 kv x 128 x 2
+      'thinkingmachines-inkling-2-mini': [81920, 1024],
     }
     const actual = Object.fromEntries(
       modelsData
@@ -639,6 +652,8 @@ const PUBLISHER_COUNTRY: Record<string, string> = {
   // Qwen is Alibaba Cloud; Alibaba Group principal executive offices 969 West Wen Yi Road, Hangzhou
   // (https://static.alibabagroup.com/reports/fy2022/ar/ebook/en/106/index.html)
   Qwen: 'CN',
+  // Thinking Machines Lab, San Francisco (https://builtin.com/company/thinking-machines-lab; the street address varies by directory)
+  thinkingmachines: 'US',
 }
 
 describe('Publisher country of origin', () => {

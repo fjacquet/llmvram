@@ -12,7 +12,7 @@
 
 How much GPU memory does a large language model need, how fast will it answer, and how many
 servers or racks does it take to serve your users? This calculator answers those three
-questions for 59 current open-weight models on datacenter, workstation and Apple hardware.
+questions for 60 current open-weight models on datacenter, workstation and Apple hardware.
 
 ## Three modes
 
@@ -64,7 +64,7 @@ Plus custom GPU input for any hardware.
 
 ## Model Database
 
-59 curated models including Gemma 4, Qwen3.8 / Qwen3.6, LLaMA 3.1 / 3.3 / Llama 4, DeepSeek V4 / V4.1 / R1, GLM 5.3 / 5.2 / 4.7, Kimi K3.1 Pro / K3 / K2.x / Linear, Ling 3.1 / 3.0, Mistral Large 4 / 3 / Medium 3.5, MiniMax M2.x / M3, Nemotron 3 / 3.5, LFM2.5, GPT OSS, and more. Plus custom model input.
+60 curated models including Gemma 4, Qwen3.8 / Qwen3.6, LLaMA 3.1 / 3.3 / Llama 4, DeepSeek V4 / V4.1 / R1, GLM 5.3 / 5.2 / 4.7, Kimi K3.1 Pro / K3 / K2.x / Linear, Ling 3.1 / 3.0, Inkling 2 Mini, Mistral Large 4 / 3 / Medium 3.5, MiniMax M2.x / M3, Nemotron 3 / 3.5, LFM2.5, GPT OSS, and more. Plus custom model input.
 
 ## Quick Start
 
@@ -79,7 +79,7 @@ Plus custom GPU input for any hardware.
 
 ## Models
 
-59 curated models, from Gemma, Qwen, Llama, DeepSeek, GLM, Kimi, Ling, Mistral, MiniMax,
+60 curated models, from Gemma, Qwen, Llama, DeepSeek, GLM, Kimi, Ling, Mistral, MiniMax,
 Nemotron, LFM and GPT OSS, with weight sizes measured from published checkpoints per
 quantization format. Custom models can be entered by hand.
 
