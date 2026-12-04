@@ -86,6 +86,7 @@ The user wants the origin shown, nothing more: no filter, no claim about bias. S
 **Files:** `src/utils/schemas.ts`, `src/data/models.json`, `src/components/inputs/ModelSelector.tsx` and its test, `src/utils/models.test.ts`, `src/components/guide/GuidePage.tsx`.
 
 **Interfaces:**
+
 - `Model.origin_country?: string` (optional; Zod `z.string().regex(/^[A-Z]{2}$/)`). Custom models leave it unset.
 - `countryName(code: string): string` in a small util (use `Intl.DisplayNames(['en'], { type: 'region' })`; no data table).
 

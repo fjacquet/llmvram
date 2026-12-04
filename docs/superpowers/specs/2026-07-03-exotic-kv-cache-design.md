@@ -70,6 +70,7 @@ constant relative to weights).
 ### 3. Data (`src/data/models.json`) — 16 models
 
 Values computed from live config.json fields on 2026-07-03. Derivations:
+
 - **MLA:** `layers × (kv_lora_rank + qk_rope_head_dim)` — all are `× (512 + 64) = × 576`.
 - **Hybrid:** `full_attention_layer_count × 2 × num_kv_heads × head_dim`.
 - **Explicit head_dim GQA:** `layers × 2 × num_kv_heads × head_dim`.
@@ -120,6 +121,7 @@ writes it.
 ## Testing
 
 `src/engines/kv-cache.test.ts` (additions):
+
 - Override path exact value: a DeepSeek-R1-shaped model (35136 elements) at fp16,
   seq 4096, batch 1 → `35136 × 4096 × 2 / 1024³ ≈ 0.268 GB` (vs ~6.67 GB via the old
   formula — the headline correction).
@@ -128,6 +130,7 @@ writes it.
   remain untouched and passing).
 
 `src/utils/models.test.ts` (addition):
+
 - Invariant: every id in the 16-model list above has `kv_cache_elements_per_token` set
   to the exact table value; no other model has the field.
 

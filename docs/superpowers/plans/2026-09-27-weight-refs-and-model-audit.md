@@ -40,11 +40,13 @@
 ### Task 1: One quantization-format list and the `weight_refs` schema field
 
 **Files:**
+
 - Modify: `src/utils/schemas.ts` (add `QUANTIZATION_FORMATS`, `weight_refs`)
 - Modify: `src/engines/types.ts` (derive `QuantizationFormat`; use the list in `CalculationInputSchema`)
 - Test: `src/utils/schemas.test.ts`
 
 **Interfaces:**
+
 - Produces: `QUANTIZATION_FORMATS` (readonly tuple, `src/utils/schemas.ts`); `QuantizationFormat = (typeof QUANTIZATION_FORMATS)[number]` (`src/engines/types.ts`, same name as today); `Model['weight_refs']`.
 
 - [ ] **Step 1: Write the failing tests** (append to `src/utils/schemas.test.ts`, which already imports `ModelSchema`; add `QUANTIZATION_FORMATS` to its import from `./schemas`)
@@ -98,6 +100,7 @@ Expected: FAIL (`QUANTIZATION_FORMATS` is not exported / `weight_refs` accepted 
 - [ ] **Step 3: Implement**
 
 `src/utils/schemas.ts`, near the top after `MAX_SEQUENCE_LENGTH`:
+
 ```ts
 /**
  * Every weight quantization format, the single source for the QuantizationFormat
@@ -131,6 +134,7 @@ export const QUANTIZATION_FORMATS = [
 ] as const
 ```
 In `ModelFields`, after `linear_state_bytes_per_session`:
+
 ```ts
   // Measured weight-file size per format from a published checkpoint (GiB = bytes / 1024^3).
   // Recipes differ (what stays 16-bit depends on who quantized it), so each format carries
@@ -143,6 +147,7 @@ In `ModelFields`, after `linear_state_bytes_per_session`:
     .optional(),
 ```
 `src/engines/types.ts`: change the import to `import { MAX_SEQUENCE_LENGTH, QUANTIZATION_FORMATS } from '@utils/schemas'`, replace the `QuantizationFormat` union body with
+
 ```ts
 export type QuantizationFormat = (typeof QUANTIZATION_FORMATS)[number]
 ```
@@ -166,12 +171,14 @@ git commit -m "feat: weight_refs model field; one quantization format list"
 ### Task 2: Engine uses measured sizes; source-derived constants
 
 **Files:**
+
 - Modify: `src/engines/quantization.ts` (`effectiveBytesPerParameter`, `calculateModelWeightVRAM` optional model, `weightSource`)
 - Modify: `src/engines/constants.ts` (`int4`, `gptq`, `awq`, `gguf-q2_k` in `BYTES_PER_PARAMETER`, with comments)
 - Modify: `src/engines/inference.ts:281`, `src/engines/performance.ts:141,158` (pass `model`)
 - Test: `src/engines/quantization.test.ts`, plus existing tests whose absolute values come from the changed constants
 
 **Interfaces:**
+
 - Consumes: `Model['weight_refs']` (Task 1).
 - Produces:
   - `effectiveBytesPerParameter(format: QuantizationFormat, model?: Model): Decimal`
@@ -253,6 +260,7 @@ Expected: FAIL (`effectiveBytesPerParameter is not a function`).
 - [ ] **Step 3: Implement**
 
 `src/engines/quantization.ts`: add `import type { Model } from '@utils/schemas'`, then replace `calculateModelWeightVRAM` with:
+
 ```ts
 /**
  * Bytes per parameter for a model in a format: the measured checkpoint when the model
@@ -304,6 +312,7 @@ export function weightSource(model: Model, format: QuantizationFormat): string |
 }
 ```
 `src/engines/constants.ts`, in `BYTES_PER_PARAMETER` (and the second `int4: new Decimal(0.5)` table near line 129 only if it is the same table's duplicate for the same purpose — check with `grep -n "int4:" src/engines/constants.ts`; change the one in `BYTES_PER_PARAMETER`, leave a different-purpose table untouched):
+
 ```ts
   // 4 bits + one 16-bit scale per group of 32, symmetric (no zero point):
   // Kimi K2 quantization_config {group_size: 32, num_bits: 4, symmetric: true} = 4.5 bpp
@@ -314,6 +323,7 @@ export function weightSource(model: Model, format: QuantizationFormat): string |
   awq: new Decimal(0.52),
 ```
 and
+
 ```ts
   // Median of 25 published Q2_K files (unsloth / bartowski, 2026-09-26 spike) ≈ 2.93 bpp:
   // the Q2_K mix stores some tensors in higher-bit types (the pure block is 2.625 bpp).
@@ -328,6 +338,7 @@ Update the doc lines above the table that say `gptq: 0.6 bytes (4-bit + 1.2x ove
 
 Run: `npx vitest run src/engines/quantization.test.ts` → Expected: PASS.
 Run: `npx vitest run 2>&1 | grep -E "FAIL|Tests "` → some existing tests fail on absolute values derived from the old constants. For each failure, confirm the value comes from `int4` / `gptq` / `awq` / `gguf-q2_k`, recompute with the new constant and update the expectation and its comment. Known ones:
+
 - `quantization.test.ts`: table rows `['int4', 0.5]` → `0.5625`, `['gptq', 0.6]` / `['awq', 0.6]` → `0.52`, `['gguf-q2_k', 0.328]` → `0.366` (comment `// ~2.93 bpp`); the "approximately 0.6 (0.5 * 1.2)" test → `toBeCloseTo(0.52, 2)` with comment "4-bit + group-128 scale and zero"; 70B GPTQ `39.12` → `70e9 × 0.52 / 1024³ = 33.90`; 13B INT4 → `13e9 × 0.5625 / 1024³ = 6.81`; 1.5B INT4 → `0.786`; FP16/GPTQ ratio `2 / 0.6` → `2 / 0.52 = 3.846`.
 - Any other file (e.g. `inference.test.ts`, `inference.integration.test.ts`) asserting a GPTQ/AWQ/INT4/Q2_K absolute size: recompute the same way. Relational assertions (A > B) need no change.
   Also update the docblock example in `src/engines/inference.ts` (`~39.12 GB (70B * 0.6 bytes/param)` → `~33.90 GB (70B * 0.52 bytes/param)`, and its total line accordingly).
@@ -346,10 +357,12 @@ git commit -m "feat: size weights from measured checkpoints; source-derived INT4
 ### Task 3: Auditor pure functions
 
 **Files:**
+
 - Create: `scripts/model-audit.ts`
 - Test: `tests/model-audit.test.ts`
 
 **Interfaces:**
+
 - Consumes: `Model` (`src/utils/schemas.ts`), `QuantizationFormat` (`src/engines/types.ts`).
 - Produces (all exported from `scripts/model-audit.ts`):
   - `interface RepoFile { path: string; size: number }`
@@ -830,10 +843,12 @@ git commit -m "feat: model auditor pure functions (config drift, weight files, r
 ### Task 4: Network layer and CLI (`npm run refresh:models`)
 
 **Files:**
+
 - Create: `scripts/hf.ts`
 - Modify (rewrite): `scripts/fetch-models.ts`
 
 **Interfaces:**
+
 - Consumes: everything Task 3 exports.
 - Produces (`scripts/hf.ts`): `fetchConfig(repo): Promise<Record<string, unknown> | null>`, `fetchSafetensors(repo): Promise<{ total: number; parameters: Record<string, number> } | null>`, `fetchTree(repo): Promise<RepoFile[] | null>` (null = gated / not found), `searchRepos(term): Promise<string[]>` (sorted by downloads).
 
@@ -908,6 +923,7 @@ export async function searchRepos(term: string): Promise<string[]> {
 - [ ] **Step 2: Rewrite `scripts/fetch-models.ts` as the CLI**
 
 Keep the existing `MODEL_IDS` roster array unchanged (copy it verbatim from the current file); replace everything else with:
+
 ```ts
 // scripts/fetch-models.ts
 /**
@@ -1063,10 +1079,12 @@ git commit -m "feat: refresh:models audits models.json and measures weight_refs"
 ### Task 5: Measure `weight_refs` for all 54 models; integrity and corpus tests
 
 **Files:**
+
 - Modify: `src/data/models.json` (add `weight_refs` to entries)
 - Test: `src/utils/models.test.ts`
 
 **Interfaces:**
+
 - Consumes: `--measure` (Task 4), `calculateInferenceVRAM` (engine, uses Task 2's model-aware weights).
 
 - [ ] **Step 1: Write the failing tests** (append inside `describe('Model Database Validation', ...)` in `src/utils/models.test.ts`; add `import { calculateInferenceVRAM } from '@engines/inference'` and `import { BYTES_PER_PARAMETER } from '@engines/constants'`)
@@ -1137,6 +1155,7 @@ Expected: FAIL (`expected 0 to be greater than 100` and anchor repo `undefined`)
 - [ ] **Step 3: Measure all models**
 
 Run (network, ~10-20 min; sequential to respect rate limits):
+
 ```bash
 S=/private/tmp/claude-501/-Users-fjacquet-Projects-llmvram/529e3bfe-2166-47b0-8bd8-b6609ece1842/scratchpad
 node -e 'console.log(require("./src/data/models.json").map(m=>m.id).join("\n"))' > $S/ids.txt
@@ -1149,6 +1168,7 @@ Expected: 54 lines, each a `{ "<id>": { ... } }` object (possibly `{}` for gated
 - [ ] **Step 4: Review against the spike, then merge into models.json**
 
 Compare every measured ref with the spike's `matrix.json` (`$S/matrix.json`, same repos for most cells):
+
 ```bash
 node -e '
 const S=process.argv[1]; const fs=require("fs");
@@ -1163,6 +1183,7 @@ console.log("models with refs:", Object.values(refs).filter(v=>Object.keys(v).le
 Expected: no `DIFF` lines for identical repos (anything listed is a file-selection bug — fix `weightFiles` / `pickReference` with a new test in `tests/model-audit.test.ts` first, then re-measure that model). Spot-check refs for formats whose repo differs from the spike's choice by opening the repo on Hugging Face.
 
 Merge (one-off, not committed):
+
 ```bash
 node -e '
 const S=process.argv[1]; const fs=require("fs");
@@ -1194,15 +1215,18 @@ git commit -m "data: measured weight_refs for all models; integrity and corpus t
 ### Task 6: Source line in the results, docs, end-to-end check
 
 **Files:**
+
 - Modify: `src/components/layout/ResultsPanel.tsx` (line after `<MemoryBreakdownTable ... />`)
 - Modify: `CHANGELOG.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `README.md`, `src/components/guide/GuidePage.tsx`
 
 **Interfaces:**
+
 - Consumes: `weightSource` (Task 2); store `selectedModel`, `quantization` (already destructured in `ResultsPanel`).
 
 - [ ] **Step 1: Add the source line**
 
 In `ResultsPanel.tsx`: `import { weightSource } from '@engines/quantization'`; directly after `<MemoryBreakdownTable breakdown={displayBreakdown} />`:
+
 ```tsx
 {
   ;(() => {
@@ -1260,6 +1284,7 @@ Expected: Biome clean, all tests pass, no type errors, build succeeds.
 - [ ] **Step 4: End-to-end in the dev server**
 
 Run `npx vite --port 5199 --strictPort` in the background; open `http://localhost:5199/llmvram/`; in the console (or Playwright `browser_evaluate`):
+
 ```js
 const { useUIStore } = await import('/llmvram/src/store/uiStore.ts')
 const models = (await import('/llmvram/src/data/models.json')).default

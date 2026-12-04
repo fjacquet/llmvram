@@ -87,11 +87,13 @@ Task order follows spec Section 7: 1 (1a, 1b) rules; 2 (2a, 2b) store and URL; 3
 ### Task 1a: Rule table and `normalizeConfig`
 
 **Files:**
+
 - Modify: `src/utils/schemas.ts:106-107` (add `unified_memory` before `tier`)
 - Create: `src/engines/config-rules.ts`
 - Test: `src/engines/config-rules.test.ts`
 
 **Interfaces:**
+
 - Consumes: `maxGPUsFor(gpu: GPU | null): number` (`src/utils/gpuLimits.ts`); `splitMoEParams(model: Model)` (`src/engines/inference.ts:141`); `clampKVTier`, `graceLinkGBps`, `DEFAULT_KV_TIER`, `KVTierSettings` (`src/engines/kv-tier.ts`); `FRAMEWORK_PRESETS`, `FrameworkPreset` (`src/engines/frameworks.ts`); `INTERCONNECT_LABELS`, `MAX_CONCURRENT_USERS` (`src/engines/constants.ts`); `MAX_SEQUENCE_LENGTH` (`src/utils/schemas.ts`).
 - Produces (all exported from `src/engines/config-rules.ts`):
   - `type ConfigMode = 'inference' | 'training'`
@@ -1391,10 +1393,12 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 1b: `allowedOptions`, soft warnings, notice builder
 
 **Files:**
+
 - Modify: `src/engines/config-rules.ts` (append)
 - Test: `src/engines/config-rules.test.ts` (append)
 
 **Interfaces:**
+
 - Consumes: everything Task 1a produced; `KV_TIER_TYPES`, `KVTierType` (`src/engines/kv-tier.ts:13-15`).
 - Produces (exported from `src/engines/config-rules.ts`):
   - `type AllowedOptionsInput = Pick<RuleConfig, 'mode' | 'shardingStrategy' | 'offloadingEnabled' | 'kvCacheOffload' | 'frameworkPreset'>`
@@ -1829,6 +1833,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 2a: Store integration and the notice channel
 
 **Files:**
+
 - Modify: `src/store/uiStore.ts` (full rewrite of the state creator, lines 1-285)
 - Modify: `src/engines/kv-tier.ts:74-78` (comment) and `:118-132` (delete `resetTierForGPU`)
 - Modify: `src/engines/kv-tier.test.ts:10` (import) and `:89-104` (delete the `resetTierForGPU` block)
@@ -1836,6 +1841,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 - Test: `src/store/uiStore.test.ts`
 
 **Interfaces:**
+
 - Consumes: `normalizeConfig`, `pickRuleConfig`, `buildNotice`, `DEFAULT_RULE_CONFIG`, `RuleConfig`, `Notice`, `NoticeSource`, `Correction` (Tasks 1a/1b); `resolveFabricSpec` (`src/engines/fabric.ts`, pre-existing production code — Task 4a only extends the module later with `effectiveFraction` and the 200GbE preset, so this import creates no ordering dependency on Task 4a).
 - Produces (exported from `src/store/uiStore.ts`):
   - `interface UIConfig extends RuleConfig { selectedModel: Model | null; selectedGPU: GPU | null; quantization: QuantizationFormat; kvQuantization: KVCachePrecision; interNodeFabric: FabricType; customFabric: CustomFabricInput | null; offloadMode: OffloadMode; trainingMethod: FineTuningMethod; optimizer: OptimizerType; trainingPrecision: TrainingPrecision; loraAlpha: number; targetModulesPercent: number; gradientCheckpointing: boolean; flashAttention: boolean }`
@@ -2628,11 +2634,13 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 2b: URL restore rebuilt (whole config, normalized once)
 
 **Files:**
+
 - Modify: `src/store/urlSerializer.ts:27-46` (add positive/nonnegative checks to `customModel` and `customGPU` numeric fields), `:48-55` (loosen `sl`, `bs`, `cu`), `:56-64` (loosen `kt.a`, `kt.b`, `kt.g`, `kt.c`), `:67` (`nn`), `:79-84` (positive check on `fabc.port_gbps`), `:92-99` (loosen `hc`), `:106-108` (positive checks on `la`, `tmp`), after `:124` (new `io`), `:139-172` (param type), `:205-272` (serialize `io`), append `urlStateToConfig`
 - Modify: `src/hooks/useURLSync.ts:1-157` (restore effect), `:159-196` (keep the hash cleared once `isAtDefaults`, spec Section 4 "Reset all")
 - Test: `src/store/urlSerializer.test.ts`, `src/store/uiStore.test.ts`
 
 **Interfaces:**
+
 - Consumes: `UIConfig`, `restoreConfig`, `DEFAULT_UI_CONFIG`, `isAtDefaults` (Task 2a); `DEFAULT_KV_TIER`.
 - Produces (exported from `src/store/urlSerializer.ts`):
   - `URLStateSchema` gains `io: z.string().optional()` (interconnectOverride); `sl`, `bs`, `ng` are plain `z.number()`; `cu`, `nn` are `z.number().optional()` (R10 corrects them after restore).
@@ -3311,6 +3319,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 3a: GPU topology data (schema, `nvlink-3`, per-card corrections, H200 NVL)
 
 **Files:**
+
 - Modify: `src/utils/schemas.ts:79-104` (interconnect enums, `nvlink_bridge`)
 - Modify: `src/engines/types.ts:127-133` (`InterconnectType` gains `nvlink-3`)
 - Modify: `src/engines/constants.ts:232` (`INTERCONNECT_SPECS['nvlink-3']`), `:458-466` (label)
@@ -3322,6 +3331,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 - Test: `src/utils/gpus.test.ts`, `src/engines/config-rules.test.ts`, `src/store/uiStore.test.ts`, `src/store/urlSerializer.test.ts`
 
 **Interfaces:**
+
 - Consumes: `GPUSchema.unified_memory` (Task 1a).
 - Produces:
   - `GPUSchema.interconnect` / `interconnect_options` enums include `'nvlink-3'`.
@@ -3639,6 +3649,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 3b: `resolveInterconnect(gpu, groupSize)` and every consumer
 
 **Files:**
+
 - Modify: `src/engines/multi-gpu.ts:370` (TP/EP call), `:388-430` (signature + bridge), `:461` (validate), add `interconnectLabel`
 - Modify: `src/engines/performance.ts:260`
 - Modify: `src/components/inputs/ShardingStrategySelector.tsx:28-56`, `:149-168`
@@ -3646,6 +3657,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 - Test: `src/engines/multi-gpu.test.ts` (existing calls at 608-668, new tests), `src/engines/performance.test.ts` (calls at 1036, 1212, 1316, 1441; new anchor), `src/components/inputs/ShardingStrategySelector.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `GPU.nvlink_bridge`, `INTERCONNECT_SPECS['nvlink-3']` (Task 3a).
 - Produces:
   - `resolveInterconnect(gpu: GPU, groupSize: number): InterconnectType` — the bridge type when `groupSize <= gpu.nvlink_bridge.size`, else the mapping of `gpu.interconnect`.
@@ -3978,12 +3990,14 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 4a: Fabric primitives (hop time, eta, vLLM chunk, microbatch fill, 200GbE preset)
 
 **Files:**
+
 - Modify: `src/engines/types.ts:158-165` (`FabricType` gains `ethernet-200g`)
 - Modify: `src/engines/fabric.ts` (add constants, functions, preset; the old heuristic stays until Task 4b)
 - Modify: `src/store/urlSerializer.ts:68-78` (`fab` enum)
 - Test: `src/engines/fabric.test.ts`, `src/store/urlSerializer.test.ts`
 
 **Interfaces:**
+
 - Consumes: `GPU` (with Task 3a data: GB10 is 128 GB, one per node, `gpudirect_rdma: false`). Task 4a runs after Task 3a, so `GPU.gpudirect_rdma` already exists on every row when `effectiveFraction` is written.
 - Produces (exported from `src/engines/fabric.ts`):
   - `HGX_EFFECTIVE_FRACTION = 0.8` (ASSUMPTION), `GB10_EFFECTIVE_FRACTION = 0.37` (SECONDARY SOURCE), `FABRIC_HOP_LATENCY_S = 10e-6`
@@ -4250,6 +4264,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 4b: Multi-node prefill and decode from bytes over the fabric (replace the heuristic)
 
 **Files:**
+
 - Modify: `src/engines/types.ts:167-178` (`FabricSpec`), `:213-238` (`MultiGPUVRAMBreakdown`)
 - Modify: `src/engines/fabric.ts:4-21`, `:32-69` (`classFactor`), `:83-142` (delete heuristic), `:150-161`
 - Modify: `src/engines/index.ts:20-28`
@@ -4262,6 +4277,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 - Test: `src/engines/fabric.test.ts`, `src/engines/multi-node.test.ts`, `src/engines/performance.test.ts`, `src/engines/multi-gpu.test.ts:826-828`, `src/engines/inference.integration.test.ts:399-422`, `src/utils/exportPptx.test.ts:144-156` and `:534-546`, `src/components/outputs/MultiGPUBreakdownChart.test.tsx:189-200`
 
 **Interfaces:**
+
 - Consumes: Task 4a functions.
 - Produces:
   - `FabricSpec = { type: FabricType; label: string; portGBps: number }` (no `classFactor`).
@@ -4427,6 +4443,7 @@ describe('multi-node prefill and decode from bytes over the fabric (spec Section
 In the same file, in `describe('multi-node roofline separation', ...)`, add `interNodeGBps: 320,` to the `multiGPUResult` object literal (after `gpusPerNode: 8,`) so the 4-node spread carries a fabric; in the literal fixture near line 575 replace the lines `interNodeDecodeEfficiency: 1,` and `interNodePrefillEfficiency: 1,` with `interNodeGBps: 0,`.
 
 In `src/engines/multi-node.test.ts`:
+
 - Change line 1 to `import { FABRIC_SPECS, resolveFabricSpec } from '@engines/fabric'`.
 - Add `sequenceLength: 4096,` to the `base` object (after `batchSize: 1,`).
 - Replace the four tests `'separates decode from prefill efficiency once nodes > 1'`, `'charges a pipeline bubble at batch 1 across nodes'`, `'rewards a faster fabric'` and `'puts a 72-GPU NVL72 node at the pipeline efficiency ceiling, not beyond it'` with:
@@ -4715,12 +4732,14 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 4c: Relabel the first-token figure (UI and PPTX)
 
 **Files:**
+
 - Create: `src/utils/perfLabels.ts`, `src/utils/perfLabels.test.ts`
 - Modify: `src/components/outputs/PerformanceSection.tsx:41`
 - Modify: `src/utils/exportPptx.ts:480`, `:569`
 - Test: `src/components/outputs/PerformanceSection.test.tsx`, `src/utils/exportPptx.test.ts`
 
 **Interfaces:**
+
 - Produces: `firstTokenLabel(batchSize: number): string` — `'Time to first token'` at batch 1, `'Prefill per request (amortized over batch {B})'` for B > 1 (ADR 0007: for B > 1 the figure is a burst's prefill divided by B). Consumed again by `VerdictBlock` in Task 6b.
 
 - [ ] **Step 1: Write the failing tests**
@@ -4831,6 +4850,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 5: `allowedOptions` in the inputs, grouped notices, soft warnings
 
 **Files:**
+
 - Create: `src/hooks/useAllowedOptions.ts`
 - Create: `src/hooks/useConfigNotices.tsx`, `src/hooks/useConfigNotices.test.tsx`
 - Create: `src/components/outputs/SoftWarnings.tsx`, `src/components/outputs/SoftWarnings.test.tsx`
@@ -4846,6 +4866,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 - Test: `src/components/inputs/GPUCountSelector.test.tsx`, `src/components/inputs/KVTierPanel.test.tsx`
 
 **Interfaces:**
+
 - Consumes: `allowedOptions`, `AllowedOptions`, `softWarnings`, `SoftWarning` (Task 1b); `pendingNotice`, `clearNotice` (Task 2a).
 - Produces:
   - `useAllowedOptions(): AllowedOptions` (reads `mode`, `shardingStrategy`, `offloadingEnabled`, `kvCacheOffload`, `frameworkPreset`, `selectedModel`, `selectedGPU` from the store). Fake stores in component tests must carry these seven fields.
@@ -5292,10 +5313,12 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 These characterization tests pass on the current layout and must still pass after Task 6b. They pin what the simplification may not lose: every input stays reachable, the essential inputs and the verdict figures stay visible, warnings stay visible.
 
 **Files:**
+
 - Create: `src/components/layout/InputPanel.test.tsx`
 - Create: `src/components/layout/ResultsPanel.test.tsx`
 
 **Interfaces:**
+
 - Consumes: the real store (`useUIStore`, `DEFAULT_UI_CONFIG`) with `persist` mocked as a pass-through and `window.matchMedia` stubbed before the store module loads (same pattern as `src/store/uiStore.test.ts`, but the stub runs in `vi.hoisted` so static imports work).
 - Produces: nothing new; Task 6b extends both files.
 
@@ -5513,6 +5536,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 ### Task 6b: Essential/Advanced inputs, verdict block, collapsed details, PDF expansion, labels
 
 **Files:**
+
 - Create: `src/components/layout/advancedChanges.ts`, `src/components/layout/advancedChanges.test.ts`
 - Create: `src/components/outputs/VerdictBlock.tsx`
 - Create: `src/hooks/useResultExports.test.tsx`
@@ -5528,6 +5552,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 - Test: `src/components/layout/InputPanel.test.tsx`, `src/components/layout/Header.test.tsx`, `src/components/layout/ResultsPanel.test.tsx`, `src/components/inputs/GPUCountSelector.test.tsx`, `src/components/inputs/ShardingStrategySelector.test.tsx`, `src/utils/exportPptx.test.ts:179-180`, `:237`
 
 **Interfaces:**
+
 - Consumes: `DEFAULT_UI_CONFIG`, `UIConfig`, `resetAdvancedSettings`, `resetAll` (Task 2a); `firstTokenLabel` (Task 4c); `SoftWarnings`, `softWarnings` (Task 5); `FRAMEWORK_PRESETS`; `maxGPUsFor`.
 - Produces:
   - `countAdvancedChanges(config: UIConfig): number` — advanced settings differing from `DEFAULT_UI_CONFIG` (inference: batch size, KV precision, strategy, fabric when numNodes > 1, interconnect override, offloading, KV tier; training: batch size only).
@@ -6174,6 +6199,7 @@ export function VerdictBlock({
 ```
 
 In `src/components/layout/ResultsPanel.tsx`:
+
 - change line 22 to `import { useEffect, useMemo, useRef, useState } from 'react'` and add `import { VerdictBlock } from '@components/outputs/VerdictBlock'` in the same edit as its use below;
 - add `const [detailsOpen, setDetailsOpen] = useState(false)` right after `const resultsDivRef = useRef<HTMLDivElement>(null)` (before any early return: it survives the loading skeleton);
 - replace the inference `return (...)` (lines 454-658) with:
@@ -6314,6 +6340,7 @@ Claude-Session: https://claude.ai/code/session_01X6Gm3X317RU4ns4JqR7A4z"
 No version bump: `package.json` stays at 1.13.0 (release PR later). ADR 0006 is already `Accepted` (no edit needed).
 
 **Files:**
+
 - Modify: `src/components/guide/GuidePage.tsx:3-16` (SECTIONS), `:166-219` (GPU Selection, Hardware), `:221-261` (Offloading), `:373-460` (Results), `:471-478` (URL Sharing), new sections
 - Modify: `CHANGELOG.md:7` (new `## [2.0.0]` entry above `## [1.13.0]`)
 - Modify: `CLAUDE.md:47-57` (Key Patterns bullets)

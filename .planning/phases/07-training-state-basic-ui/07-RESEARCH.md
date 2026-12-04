@@ -43,6 +43,7 @@ Key insight: The existing `urlSerializer.ts` approach (custom serialization) sho
 | persist middleware | Manual sync   | Manual sync (current approach) requires custom debouncing and hydration logic |
 
 **Installation:**
+
 ```bash
 # All dependencies already installed
 # No new packages required
@@ -82,6 +83,7 @@ src/
 **When to use:** When adding new state domains (like training) to an existing store (inference).
 
 **Example:**
+
 ```typescript
 // Source: raidy/src/store/configStore.ts + Context7 Zustand docs
 // store/slices/inferenceSlice.ts
@@ -209,6 +211,7 @@ export const useUIStore = create<UIStore>()(
 **When to use:** When you need shareable URLs without a backend, with validation on hydration.
 
 **Example:**
+
 ```typescript
 // Source: raidy/src/store/urlStorage.ts + Zustand persist middleware docs
 // store/urlStorage.ts
@@ -300,6 +303,7 @@ export const urlHashStorage: StateStorage = {
 **When to use:** For binary mode switches that take effect immediately.
 
 **Example:**
+
 ```typescript
 // Source: Context7 Headless UI docs + Tailwind toggle best practices
 // components/inputs/ModeToggle.tsx
@@ -355,6 +359,7 @@ export function ModeToggle() {
 **When to use:** For selections where only one value can be active at a time.
 
 **Example:**
+
 ```typescript
 // Source: Context7 Headless UI docs
 // components/inputs/TrainingMethodPicker.tsx
@@ -433,6 +438,7 @@ export function TrainingMethodPicker() {
 **When to use:** When different modes require different input controls.
 
 **Example:**
+
 ```typescript
 // Source: React docs + React design patterns 2026
 // components/layout/InputPanel.tsx
@@ -497,6 +503,7 @@ export function TrainingPanel() {
 | Form validation                 | Manual validation logic        | Zod schemas                           | Type inference, composable validators, clear error messages                    |
 
 **Key insight:** URL state management is deceptively complex. Manual approaches miss edge cases like:
+
 - Race conditions between URL changes and store updates
 - SSR hydration mismatches
 - Browser back/forward button handling
@@ -514,11 +521,13 @@ The raidy pattern (persist middleware + custom StateStorage) handles all these c
 **Why it happens:** Adding state to slices is easy, but forgetting to update the `partialize` function in the persist config.
 
 **How to avoid:**
+
 1. When adding new state fields to a slice, immediately update the `partialize` function
 2. Add a test that validates the URL schema matches the persisted state shape
 3. Consider using a Zod schema that's shared between slice types and the URL validator
 
 **Warning signs:**
+
 - New fields reset to defaults when sharing URLs
 - URL doesn't update when changing certain fields
 
@@ -531,6 +540,7 @@ The raidy pattern (persist middleware + custom StateStorage) handles all these c
 **How to avoid:** Conditionally include training state in `partialize` based on `state.mode` (see Pattern 1 example).
 
 **Warning signs:**
+
 - URLs are 1500+ characters even for simple inference configs
 - URL includes `trainingMethod`, `optimizer`, etc. when `mode=inference`
 
@@ -541,11 +551,13 @@ The raidy pattern (persist middleware + custom StateStorage) handles all these c
 **Why it happens:** Missing transition classes on the switch slider, or state updates are slow.
 
 **How to avoid:**
+
 - Always include `transition-transform duration-200 ease-in-out` on the slider element
 - Keep state updates synchronous (no async operations in `setMode`)
 - Use Tailwind's `group` and `peer` variants for coordinated animations
 
 **Warning signs:**
+
 - Users report "the toggle doesn't work" (they're clicking it twice)
 - Slider jumps instantly instead of animating smoothly
 
@@ -556,11 +568,13 @@ The raidy pattern (persist middleware + custom StateStorage) handles all these c
 **Why it happens:** Using custom radio buttons instead of Headless UI RadioGroup, or blocking default keyboard handlers.
 
 **How to avoid:**
+
 - Always use Headless UI RadioGroup for radio button groups
 - Don't add `onKeyDown` handlers that prevent default behavior
 - Test with keyboard-only navigation (Tab, Arrow keys, Enter/Space)
 
 **Warning signs:**
+
 - Arrow keys don't move between options
 - Space/Enter don't select the focused option
 - Screen reader users report navigation issues
@@ -572,11 +586,13 @@ The raidy pattern (persist middleware + custom StateStorage) handles all these c
 **Why it happens:** Validation errors are logged but not shown to users.
 
 **How to avoid:**
+
 - Always show a toast notification when URL validation fails (see Pattern 2 example)
 - Log the validation error details for debugging
 - Consider a "Copy URL" button that warns if the URL is too long
 
 **Warning signs:**
+
 - Users report "my shared link doesn't work"
 - Console shows validation errors but UI shows no feedback
 
@@ -673,6 +689,7 @@ export function ModeToggle() {
 | Custom toggle components       | Headless UI Switch                   | Headless UI v2 (2024) | Accessibility built-in                  |
 
 **Deprecated/outdated:**
+
 - **useURLSync hook pattern** (current llmvram approach): Manual sync is error-prone; replaced by persist middleware
 - **Custom toggle styling without ARIA**: Fails accessibility audits; use Headless UI Switch
 - **Unvalidated URL hydration**: Security risk; always validate with Zod before hydrating
@@ -717,6 +734,7 @@ export function ModeToggle() {
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: **HIGH** - All libraries already in use; verified versions from package.json
 - Architecture: **HIGH** - Slice pattern proven in raidy; Headless UI patterns from official docs
 - Pitfalls: **MEDIUM** - Based on raidy implementation and Zustand best practices; not all tested in llmvram yet

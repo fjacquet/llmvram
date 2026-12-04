@@ -41,10 +41,12 @@
 ### Task 1: KV tier engine
 
 **Files:**
+
 - Create: `src/engines/kv-tier.ts`
 - Test: `src/engines/kv-tier.test.ts`
 
 **Interfaces:**
+
 - Consumes: `calculateInferenceVRAM` (`src/engines/inference.ts`), `calculateMultiGPUVRAM` (`src/engines/multi-gpu.ts`), `estimatePerformance` (`src/engines/performance.ts`) — tests only.
 - Produces:
   - `type KVTierType = 'none' | 'host-grace' | 'host-pcie' | 'local-nvme' | 'network'`
@@ -354,6 +356,7 @@ Expected: PASS (14 tests).
 - [ ] **Step 5: Export from the engine barrel and commit**
 
 Add to `src/engines/index.ts` next to the other exports:
+
 ```ts
 export {
   DEFAULT_KV_TIER,
@@ -364,6 +367,7 @@ export {
 } from './kv-tier'
 ```
 Run: `rtk proxy npx biome check --write src/engines && npx vitest run src/engines`
+
 ```bash
 git add src/engines/kv-tier.ts src/engines/kv-tier.test.ts src/engines/index.ts
 git commit -m "feat: KV storage tier engine (sessions held, resume vs recompute, traffic)"
@@ -376,6 +380,7 @@ git commit -m "feat: KV storage tier engine (sessions held, resume vs recompute,
 `concurrentUsers` is not in the URL today, so a shared link loses the max-sessions answer; this task adds it with the tier.
 
 **Files:**
+
 - Modify: `src/engines/constants.ts` (add `MAX_CONCURRENT_USERS`)
 - Modify: `src/components/inputs/ConcurrentUsersInput.tsx` (import the constant instead of defining it)
 - Modify: `src/components/inputs/ConcurrentUsersInput.test.tsx` (import path)
@@ -385,6 +390,7 @@ git commit -m "feat: KV storage tier engine (sessions held, resume vs recompute,
 - Test: `src/store/urlSerializer.test.ts`
 
 **Interfaces:**
+
 - Consumes: `KVTierSettings`, `DEFAULT_KV_TIER`, `KV_TIER_TYPES` from Task 1.
 - Produces: store `kvTier: KVTierSettings`, `setKVTier(patch: Partial<KVTierSettings>): void`; `MAX_CONCURRENT_USERS = 65536` in `@engines/constants`.
 
@@ -442,6 +448,7 @@ Expected: FAIL, `expected undefined to be 2500`.
 - [ ] **Step 3: Implement**
 
 `src/engines/constants.ts`, after `GPU_MEMORY_UTILIZATION`:
+
 ```ts
 /**
  * Upper bound on concurrent users: rack-scale sizing reaches thousands of sessions
@@ -453,12 +460,14 @@ export const MAX_CONCURRENT_USERS = 65536
 `import { ConcurrentUsersInput } from './ConcurrentUsersInput'` plus `import { MAX_CONCURRENT_USERS } from '@engines/constants'`.
 
 `src/store/uiStore.ts`:
+
 - import: `import { DEFAULT_KV_TIER, type KVTierSettings } from '@engines/kv-tier'`
 - interface (next to `concurrentUsers: number`): `kvTier: KVTierSettings` and, with the actions, `setKVTier: (patch: Partial<KVTierSettings>) => void`
 - defaults (next to `concurrentUsers: 1`): `kvTier: DEFAULT_KV_TIER,`
 - actions (next to `setConcurrentUsers`): `setKVTier: (patch) => set((state) => ({ kvTier: { ...state.kvTier, ...patch } })),`
 
 `src/store/urlSerializer.ts`:
+
 - imports: `import { MAX_CONCURRENT_USERS } from '@engines/constants'` and `import { KV_TIER_TYPES, type KVTierSettings } from '@engines/kv-tier'`
 - schema, after `ss`:
 ```ts
@@ -492,6 +501,7 @@ export const MAX_CONCURRENT_USERS = 65536
 ```
 
 `src/hooks/useURLSync.ts`, after `store.setShardingStrategy(...)`:
+
 ```ts
 // Absent in links made before these keys existed: 1 user, no tier
 store.setConcurrentUsers(urlState.cu ?? 1)
@@ -527,11 +537,13 @@ git commit -m "feat: share concurrent users and KV tier settings in the URL"
 ### Task 3: KV tier input panel
 
 **Files:**
+
 - Create: `src/components/inputs/KVTierPanel.tsx`
 - Test: `src/components/inputs/KVTierPanel.test.tsx`
 - Modify: `src/components/layout/InputPanel.tsx` (render under `<OffloadingPanel />`, inference only)
 
 **Interfaces:**
+
 - Consumes: store `kvTier`, `setKVTier` (Task 2); `KV_TIER_PRESETS`, `KV_TIER_TYPES`, `type KVTierType` (Task 1).
 - Produces: `export function KVTierPanel(): JSX.Element`.
 
@@ -727,6 +739,7 @@ export function KVTierPanel() {
 ```
 
 `src/components/layout/InputPanel.tsx`: add `import { KVTierPanel } from '@components/inputs/KVTierPanel'` and, directly after `<OffloadingPanel />`:
+
 ```tsx
 {
   mode === 'inference' && (
@@ -756,16 +769,19 @@ git commit -m "feat: KV storage tier input panel"
 ### Task 4: Results block, docs, end-to-end check
 
 **Files:**
+
 - Modify: `src/components/layout/ResultsPanel.tsx`
 - Modify: `CHANGELOG.md`, `ARCHITECTURE.md`, `README.md`, `src/components/guide/GuidePage.tsx`, `docs/superpowers/specs/2026-09-26-datacenter-sizing-prd.md`, `docs/superpowers/specs/2026-09-26-kv-storage-tier-design.md`
 
 **Interfaces:**
+
 - Consumes: `kvTierSummary` (Task 1), store `kvTier` (Task 2), `maxSessions` and `perGPU` already computed in `ResultsPanel` (4b).
 - Produces: nothing new for later tasks.
 
 - [ ] **Step 1: Add the results block**
 
 In `ResultsPanel.tsx`: add `kvTier` to the `useUIStore()` destructuring, `import { kvTierSummary } from '@engines/kv-tier'`, and after the `maxSessions` computation:
+
 ```tsx
 // KV storage tier: sessions held with idle KV parked off-GPU (null = no tier)
 const tierSummary =
@@ -781,6 +797,7 @@ const tierSummary =
       })
 ```
 Right after the max-sessions block:
+
 ```tsx
 {
   tierSummary && (
@@ -837,6 +854,7 @@ If `Decimal` is not yet imported in `ResultsPanel.tsx`, add `import Decimal from
 - [ ] **Step 3: Full verification**
 
 Run:
+
 ```bash
 rtk proxy npx biome check --write . && rtk proxy npx biome check .
 npx vitest run
@@ -848,6 +866,7 @@ Expected: Biome clean, all tests pass, no type errors, build succeeds.
 - [ ] **Step 4: End-to-end check in the dev server**
 
 Run `npx vite --port 5199 --strictPort` in the background, open `http://localhost:5199/llmvram/`, and in the browser console (or Playwright `browser_evaluate`):
+
 ```js
 const { useUIStore } = await import('/llmvram/src/store/uiStore.ts')
 const models = (await import('/llmvram/src/data/models.json')).default

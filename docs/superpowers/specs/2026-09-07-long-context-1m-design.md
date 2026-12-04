@@ -132,6 +132,7 @@ TTFT           = prefillSeconds + 1 / tokensPerSecond
   `Infinity` or `0`.
 
 `PerformanceEstimate` gains:
+
 - `prefillSeconds: Decimal | null` — null only in the degraded case above.
 - `prefillBottleneck: 'linear' | 'attention'` — `'attention'` when the quadratic term
   strictly exceeds the linear term, `'linear'` otherwise. At 1M the quadratic term takes
@@ -141,6 +142,7 @@ TTFT           = prefillSeconds + 1 / tokensPerSecond
 ### A3. MoE active parameters drive throughput
 
 `performance.ts` uses `activeParams` instead of `num_parameters_billion` for:
+
 - the memory-bound decode roofline, and
 - the linear term of `prefillFLOPs`.
 

@@ -37,10 +37,12 @@
 ### Task 1: Pure `highPrecision` extraction in the auditor
 
 **Files:**
+
 - Modify: `scripts/model-audit.ts` (append exports)
 - Test: `tests/model-audit.test.ts`
 
 **Interfaces:**
+
 - Produces: `export const WIDE_DTYPE_BYTES: Record<string, number>`;
   `export function highPrecision(parameters: Record<string, number>, format: QuantizationFormat): { params_b: number; gib: number } | null`;
   `export function highPrecisionDrift(format: QuantizationFormat, curated: { params_b: number; gib: number }, measured: { params_b: number; gib: number } | null): string | null`
@@ -150,12 +152,14 @@ rtk proxy git commit -m "feat: extract high-precision tensors from the HF dtype 
 ### Task 2: Schema field, `weightRef` accessor, CLI wiring
 
 **Files:**
+
 - Modify: `src/utils/schemas.ts:163-168`
 - Modify: `src/engines/quantization.ts` (export accessor)
 - Modify: `scripts/fetch-models.ts` (measureRefs, audit, new `--split`)
 - Test: `src/engines/quantization.test.ts`, `src/utils/schemas.test.ts`
 
 **Interfaces:**
+
 - Consumes: `highPrecision`, `highPrecisionDrift` (Task 1)
 - Produces: `export function weightRef(format: QuantizationFormat, model?: Model): { repo: string; gib: number; high_precision?: { params_b: number; gib: number } } | undefined` (the existing private `resolveRef`, renamed and exported; `effectiveBytesPerParameter` and `weightSource` call it)
 
@@ -214,6 +218,7 @@ Expected: FAIL (`weightRef` not exported; `high_precision` stripped or bad value
 `src/engines/quantization.ts`: rename `function resolveRef` to `export function weightRef`, keep its body and JSDoc, update its two call sites.
 
 `scripts/fetch-models.ts`:
+
 - import `highPrecision, highPrecisionDrift` from `./model-audit`.
 - `measureRefs(repo)` takes a second arg `moe: boolean`; after each ref is set (native and picked), when `moe`, fetch `fetchSafetensors(ref.repo)` (reuse `st` for the native repo) and set `high_precision` when `highPrecision(st.parameters, format)` is non-null. Callers: `measure()` passes `m.architecture === 'moe'`; `draft()` passes `!!f.num_experts`.
 - `audit()`: inside the weight_refs loop, when `ref.high_precision`, `const st2 = await fetchSafetensors(ref.repo)` and push `highPrecisionDrift(format, ref.high_precision, st2 ? highPrecision(st2.parameters, format as QuantizationFormat) : null)` when non-null (prefix `weight_refs.`).
@@ -238,10 +243,12 @@ rtk proxy git commit -m "feat: weight refs carry high_precision; refresh:models 
 ### Task 3: Data for all MoE refs, integrity tests
 
 **Files:**
+
 - Modify: `src/data/models.json`
 - Test: `src/utils/models.test.ts`
 
 **Interfaces:**
+
 - Consumes: `--split` output (Task 2)
 
 - [ ] **Step 1: Failing tests** (append inside the weight_refs describe block of `src/utils/models.test.ts`)
@@ -314,10 +321,12 @@ rtk proxy git commit -m "data: high_precision for every quantized MoE safetensor
 ### Task 4: `moeWeightSplit` and `routedTouchedFraction`
 
 **Files:**
+
 - Modify: `src/engines/inference.ts` (next to `splitMoEParams`, rewrite `calculateMoEBatchedParams`)
 - Test: `src/engines/inference.test.ts`
 
 **Interfaces:**
+
 - Consumes: `weightRef` (Task 2), `splitMoEParams`, `calculateModelWeightVRAM`
 - Produces:
   `export function routedTouchedFraction(model: Model, batchSize: number): number | null` (null when not splittable; `k/E` at batch <= 1; `1 - (1 - k/E)^B` above)
@@ -493,10 +502,12 @@ rtk proxy git commit -m "feat: moeWeightSplit prices a MoE base and experts at m
 ### Task 5: Expert-parallel memory uses the split
 
 **Files:**
+
 - Modify: `src/engines/multi-gpu.ts:~237-247` (`calculateExpertParallelVRAM`)
 - Test: `src/engines/multi-gpu.test.ts`
 
 **Interfaces:**
+
 - Consumes: `moeWeightSplit` (Task 4). The function needs the quantization format: add a `quantization: QuantizationFormat` parameter to `calculateExpertParallelVRAM` and thread it from `calculateMultiGPUVRAM` (read the existing params object; if `calculateMultiGPUVRAM` has no format today, take it from a new optional `quantization` field on its params, defaulting to `'fp16'`, and pass it from `multi-node.ts`, the worker and the sync hook — grep `calculateMultiGPUVRAM(` and `calculateMultiNodeVRAM(`).
 
 - [ ] **Step 1: Failing tests**
@@ -581,10 +592,12 @@ rtk proxy git commit -m "feat: expert-parallel memory replicates the base at its
 ### Task 6: Rebase onto main, then MoE decode uses the split
 
 **Files:**
+
 - Modify: `src/engines/performance.ts` (`estimatePerformance`, weight bytes)
 - Test: `src/engines/performance.test.ts`
 
 **Interfaces:**
+
 - Consumes: `moeWeightSplit`, `routedTouchedFraction` (Task 4)
 
 - [ ] **Step 0: Rebase** — `fix/offload-host-link` changes `estimatePerformance`. Once it is merged to main: `rtk proxy git fetch origin && rtk proxy git rebase origin/main`, resolve conflicts, `npx vitest run` green before continuing. If it is not merged yet, stop and report BLOCKED with that reason.
@@ -690,6 +703,7 @@ rtk proxy git commit -m "feat: MoE decode reads the base and touched experts at 
 ### Task 7: UI split label and docs
 
 **Files:**
+
 - Modify: `src/components/layout/ResultsPanel.tsx:~526-540` (weight-source line)
 - Test: a component test next to ResultsPanel if one exists for the source line; otherwise a small pure helper `weightSplitLabel(model, format): string | null` in `src/engines/inference.ts` tested in `inference.test.ts`, used by ResultsPanel
 - Modify: `CHANGELOG.md`, `CLAUDE.md`, `ARCHITECTURE.md`, `src/pages/GuidePage.tsx` (or wherever the guide text lives; grep "Weights measured"), `README.md` if it describes refresh:models modes
@@ -729,6 +743,7 @@ export function weightSplitLabel(model: Model, format: QuantizationFormat): stri
 In ResultsPanel, after the existing measured/estimated text inside the same `<p>`, append ` · {label}` when `weightSplitLabel(selectedModel, quantization)` is non-null (compute it next to `weightSourceRepo`).
 
 Docs:
+
 - `CLAUDE.md`: replace Domain Pitfall 9 with a Key Patterns bullet: "**MoE weights split by measured precision**: MoE weight refs carry `high_precision` (>=16-bit float tensors from the HF dtype summary; F8/U8/I32 are quantized storage). `moeWeightSplit` fills the replicated base from them first; EP memory and MoE decode charge base and experts separately. Without it (GGUF, 16-bit refs, no ref) the single average applies."; add `--split` to the `refresh:models` line.
 - `CHANGELOG.md` [Unreleased] Changed: EP memory and MoE decode price base and experts at measured rates (Kimi K3 mxfp4 EP8 ~272 GiB/GPU, was 207; batch-1 decode ~2.3x slower, previously overstated).
 - `ARCHITECTURE.md` and the guide: one sentence each.

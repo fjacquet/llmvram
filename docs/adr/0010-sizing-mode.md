@@ -61,6 +61,7 @@ concurrency rack sizing uses.
 - Recommendations may advise one more GPU where the count was not a valid TP degree.
 
 Open items:
+
 - The > 128 band has one point; a decode batch above 256 needs `--max-num-seqs` raised (soft note shown).
 - EP across a rack is not modelled, so MoE racks size by TP and pipeline only.
 - `slidingWindowKV` and the dense fallback bypass `kvElementBytes` (unreachable today).

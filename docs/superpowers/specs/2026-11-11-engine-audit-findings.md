@@ -12,6 +12,7 @@ count.
 **The engine is a best-case roofline, not a vLLM estimate.** Decode assumes 100% of HBM
 bandwidth, and prefill assumes 45% of peak FLOPS with no cited source. Against published
 measurements:
+
 - decode comes out about 1.2x optimistic against TensorRT-LLM's best case, and about 3x
   optimistic against a vLLM deployment;
 - prefill comes out about 2.4x optimistic.
@@ -32,6 +33,7 @@ context. The ratio is engine / measured.
 | C-d | Dell, Llama 3.3 70B FP8, B200, TP8, 16k prompt, concurrency 1                       | TTFT 462 ms                     | prefill 192 ms                                                 | 2.4x optimistic                                                                                               | Medium: single point, no matched BF16 run                                                 |
 
 Causes in the code:
+
 - **C1, decode at 100% HBM bandwidth.** `performance.ts:240-241`: `memorySeconds = bytes / memory_bandwidth_gbps`, with no achieved-bandwidth factor. vLLM also spends time on its scheduler, sampling, kernel launches and the attention kernel's own inefficiency, none of which the engine charges.
 - **C2, prefill MFU 0.45 without a source.** `constants.ts:490-500` cites "the literature reports 40-60%" with no reference. C-d implies about 0.18 at batch 1, TP8, 16k.
 - **C3, continuous batching is not modelled.** In a live server, other requests' prefills land in the same steps, so measured ITL includes prefill work. The engine treats decode and prefill as separate phases, which is optimistic for both under load.
@@ -41,6 +43,7 @@ For a session-count target the error is smaller, because sessions come from memo
 modelled accurately (see M below).
 
 **Needs a decision (yours):** how to make piece 2 safe. Options I can see:
+
 1. An achieved-bandwidth (MBU) and an MFU factor per engine, sourced from measured runs.
 2. Publish ranges: roofline as the best case, and the roofline divided by a measured factor as
    the expected case.

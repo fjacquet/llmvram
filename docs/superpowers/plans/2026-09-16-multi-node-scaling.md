@@ -73,12 +73,14 @@ Independently shippable. Ship and verify this before starting Phase 2.
 Today `resolveInterconnect` aliases `'infinity-fabric'` to `'pcie-5'` (128 GB/s, 0.78 efficiency, max TP degree 4). Real 8-way xGMI is 1075 GB/s bidirectional. The alias inflates per-GPU VRAM for every AMD card and fires a spurious TP degradation warning.
 
 **Files:**
+
 - Modify: `src/engines/types.ts:155`
 - Modify: `src/engines/constants.ts:199-230`, `src/engines/constants.ts:404-412`
 - Modify: `src/engines/multi-gpu.ts:312`, `src/engines/multi-gpu.ts:376-378`
 - Test: `src/engines/multi-gpu.test.ts`
 
 **Interfaces:**
+
 - Consumes: nothing (first task).
 - Produces: `InterconnectType` gains the `'infinity-fabric'` member. `INTERCONNECT_SPECS['infinity-fabric']` exists with `bandwidthGBps: 1075`, `recommendedMaxTPDegree: 8`, `tpScalingEfficiency: 0.93`. Task 2 and every Phase 2 task depend on this member existing.
 
@@ -263,12 +265,14 @@ EOF
 ### Task 2: Add MI355X, MI350X and MI325X
 
 **Files:**
+
 - Modify: `scripts/fetch-gpus.ts:192-205` (the AMD Datacenter block) and the source comment at line 11
 - Regenerate: `src/data/gpus.json`
 - Test: `src/utils/gpus.test.ts`
 - Modify: `README.md`, `CHANGELOG.md`
 
 **Interfaces:**
+
 - Consumes: `'infinity-fabric'` as a resolvable `InterconnectType` (Task 1).
 - Produces: GPU IDs `amd-mi355x`, `amd-mi350x`, `amd-mi325x` in the database. Nothing downstream imports these by ID; they are data.
 
@@ -459,10 +463,12 @@ EOF
 This is fixed before the node dimension lands, because Task 5 composes PP over TP and the error would compound: weights shrink by the node count while KV would not shrink at all, making long-context multi-node configurations report as not fitting when they fit comfortably.
 
 **Files:**
+
 - Modify: `src/engines/multi-gpu.ts:140-152`
 - Modify: `src/engines/multi-gpu.test.ts:247`, `:297-301`, `:339`
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces: `calculatePipelineParallelVRAM` now returns `perGPU.kvCache === singleGPU.kvCache / numGPUs`. Task 5 relies on this so that its own division by `numNodes` does not double-count.
 
@@ -544,12 +550,14 @@ EOF
 ### Task 4: Scale-out fabric table and efficiency formulas
 
 **Files:**
+
 - Create: `src/engines/fabric.ts`
 - Create: `src/engines/fabric.test.ts`
 - Modify: `src/engines/types.ts` (add `FabricType`, `FabricSpec`)
 - Modify: `src/utils/schemas.ts` (add `CustomFabricSchema`)
 
 **Interfaces:**
+
 - Consumes: nothing new.
 - Produces — Task 5 and Task 8 depend on exactly these signatures:
   - `type FabricType = 'ethernet-1600g' | 'ethernet-800g' | 'infiniband-xdr' | 'infiniband-ndr' | 'ethernet-400g' | 'ethernet-100g' | 'custom'`
@@ -965,11 +973,13 @@ EOF
 Adds the fields without changing any behavior yet, so Task 6 and Task 7 have a stable shape to build against and the existing suite proves nothing moved.
 
 **Files:**
+
 - Modify: `src/engines/types.ts:173-203`
 - Modify: `src/engines/multi-gpu.ts` (three return sites: ~105-123, ~174-192, ~240-257)
 - Test: `src/engines/multi-gpu.test.ts`
 
 **Interfaces:**
+
 - Consumes: `FabricType` (Task 4).
 - Produces — Tasks 6, 7 and 9 read these:
   - `MultiGPUVRAMBreakdown.numNodes: number`
@@ -1132,11 +1142,13 @@ EOF
 ### Task 6: `calculateMultiNodeVRAM`
 
 **Files:**
+
 - Create: `src/engines/multi-node.ts`
 - Create: `src/engines/multi-node.test.ts`
 - Modify: `src/engines/index.ts`
 
 **Interfaces:**
+
 - Consumes: `calculateMultiGPUVRAM` (Task 5's shape), `fabric.ts` (Task 4), `MultiGPUVRAMBreakdown` node fields (Task 5).
 - Produces — Tasks 8 and 10 call exactly this:
 
@@ -1467,10 +1479,12 @@ EOF
 ### Task 7: Prefill uses the prefill efficiency
 
 **Files:**
+
 - Modify: `src/engines/performance.ts:152-160`
 - Modify: `src/engines/performance.test.ts`
 
 **Interfaces:**
+
 - Consumes: `MultiGPUVRAMBreakdown.prefillScalingEfficiency` (Task 5).
 - Produces: no new exports. `estimatePerformance` keeps its signature.
 
@@ -1573,6 +1587,7 @@ EOF
 ### Task 8: Store, URL and comparison state
 
 **Files:**
+
 - Modify: `src/store/uiStore.ts:47-50`, `:77`, `:128-131`, `:163`
 - Modify: `src/store/urlSerializer.ts:44-50` (schema), `:98-145` (serialize params + body)
 - Modify: `src/hooks/useURLSync.ts:110`
@@ -1580,6 +1595,7 @@ EOF
 - Modify: `src/store/urlSerializer.test.ts`
 
 **Interfaces:**
+
 - Consumes: `FabricType` (Task 4), `CustomFabricInput` (Task 4).
 - Produces — Tasks 9 and 10 read these from the store:
   - `numGPUs: number` — **now means GPUs per node**
@@ -1803,12 +1819,14 @@ EOF
 ### Task 9: UI controls
 
 **Files:**
+
 - Modify: `src/components/inputs/GPUCountSelector.tsx`
 - Create: `src/components/inputs/NodeCountSelector.tsx`
 - Create: `src/components/inputs/InterNodeFabricSelector.tsx`
 - Modify: `src/components/inputs/ShardingStrategySelector.tsx:15-45`, `:125-135`
 
 **Interfaces:**
+
 - Consumes: store fields and actions from Task 8; `FABRIC_SPECS`, `perNodeFabricGBps` from Task 4.
 - Produces: `<NodeCountSelector />` and `<InterNodeFabricSelector />`, both self-mounting from the store and rendering nothing when `numNodes <= 1` (fabric selector only). They must be added to whichever panel already renders `<GPUCountSelector />` — find it with `grep -rn "GPUCountSelector" src/components`.
 
@@ -2023,6 +2041,7 @@ In the panel that renders `<GPUCountSelector />`, add `<NodeCountSelector />` im
 Run: `npm run dev`
 
 Check, in the browser:
+
 1. Default state shows "GPUs per server 1", "Number of servers 1", "1 GPUs total", and **no** fabric selector.
 2. Raising servers to 4 reveals the fabric dropdown, whose options read e.g. "800GbE (SONiC / RoCEv2) — 800 GB/s per server" when GPUs per server is 8.
 3. Selecting "Custom…" reveals the number field; typing 25 shows "200 GB/s per server across 8 NICs".
@@ -2062,11 +2081,13 @@ EOF
 ### Task 10: Wire the calculation paths
 
 **Files:**
+
 - Modify: `src/hooks/useInferenceCalculation.ts:225-360`
 - Modify: `src/workers/calculation.worker.ts:15`, `:186-205`
 - Test: `src/engines/inference.integration.test.ts`
 
 **Interfaces:**
+
 - Consumes: `calculateMultiNodeVRAM` (Task 6), `resolveFabricSpec` (Task 4), store fields (Task 8).
 - Produces: end-to-end multi-node results reaching the UI.
 
@@ -2242,10 +2263,12 @@ EOF
 ### Task 11: Surface the topology in results, and document it
 
 **Files:**
+
 - Modify: whichever output component renders the multi-GPU breakdown (find with `grep -rln "multiGPU" src/components/outputs`)
 - Modify: `README.md`, `CHANGELOG.md`, `docs/vram-calculation-pitfalls.md`
 
 **Interfaces:**
+
 - Consumes: the node fields on `MultiGPUVRAMBreakdown` (Task 5).
 - Produces: no new exports.
 

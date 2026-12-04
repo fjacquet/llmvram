@@ -41,6 +41,7 @@ Key technical requirements: convert Decimal.js values to numbers for Recharts, h
 | Pie chart  | Stacked bar chart | Bars better for comparing across multiple configurations, but pie chart better for showing proportion breakdown at single point in time (our use case)   |
 
 **Installation:**
+
 ```bash
 # Already installed in project
 # Verify with: npm list recharts decimal.js
@@ -65,6 +66,7 @@ src/components/outputs/
 **When to use:** When data structure varies based on training method (full vs LoRA/QLoRA).
 
 **Example:**
+
 ```typescript
 // Source: Existing VRAMBreakdownChart.tsx adapted for training
 import type { TrainingVRAMBreakdown, LoRAVRAMBreakdown } from '@engines/types'
@@ -134,6 +136,7 @@ export function TrainingBreakdownChart({ breakdown }: TrainingBreakdownChartProp
 **When to use:** Every time passing breakdown data to chart components.
 
 **Example:**
+
 ```typescript
 // Source: Existing VRAMBreakdownChart.tsx lines 21-42
 const data = [
@@ -156,6 +159,7 @@ const data = [
 **When to use:** All data visualization components.
 
 **Example:**
+
 ```typescript
 // Source: Existing VRAMBreakdownChart.tsx lines 109-170
 export function TrainingBreakdownChart({ breakdown }: TrainingBreakdownChartProps) {
@@ -192,6 +196,7 @@ export function TrainingBreakdownChart({ breakdown }: TrainingBreakdownChartProp
 **When to use:** When passing custom formatters, label renderers, or data transformation functions.
 
 **Example:**
+
 ```typescript
 // Source: Research - Recharts performance best practices
 import { useMemo, useCallback } from 'react'
@@ -256,6 +261,7 @@ export function TrainingBreakdownChart({ breakdown }: TrainingBreakdownChartProp
 **Why it happens:** TypeScript discriminated unions require checking the discriminant property directly (the unique field that exists only in one type).
 
 **How to avoid:**
+
 ```typescript
 // ✅ CORRECT: Type guard on discriminant property
 if ('baseWeights' in breakdown) {
@@ -288,6 +294,7 @@ if (breakdown.method === 'lora') {
 **Why it happens:** Not checking if values are significant before adding rows.
 
 **How to avoid:**
+
 ```typescript
 // ✅ CORRECT: Only add row if value is significant
 const rows = []
@@ -465,6 +472,7 @@ if (isLoRA) {
 | Inline type checks           | Discriminated unions                                                 | TypeScript 2.0+ (2016) | Compile-time type narrowing, exhaustiveness checking, better IDE support                    |
 
 **Deprecated/outdated:**
+
 - `recharts@1.x`: Version 2.x (2023+) improved TypeScript types, performance, accessibility hooks
 - Manual ARIA attributes for charts: Modern Recharts has `accessibilityLayer` prop (though still requires sr-only text supplement)
 - Class components: React Hooks (2019+) replaced class-based state management with functional components
@@ -512,6 +520,7 @@ if (isLoRA) {
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - Recharts and Decimal.js already in use, proven patterns exist in codebase
 - Architecture: HIGH - Existing VRAMBreakdownChart and MemoryBreakdownTable provide direct templates to adapt
 - Pitfalls: MEDIUM - Common Recharts issues documented, but some training-specific edge cases may emerge during implementation

@@ -28,6 +28,7 @@
 ### Task 1: Add `max_gpus_per_node` to the schema and populate every GPU row
 
 **Files:**
+
 - Modify: `src/utils/schemas.ts:22-23` (insert field into `GPUSchema`)
 - Modify: `scripts/fetch-gpus.ts` (27 GPU rows)
 - Modify: `src/types/gpu.ts:15-29` (`createCustomGPU`)
@@ -36,6 +37,7 @@
 - Test: `src/utils/schemas.test.ts`, `src/utils/gpus.test.ts`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `GPU.max_gpus_per_node: number` — a required, positive integer on every `GPU`. Tasks 2, 3, 5 and 6 all read it.
 
@@ -254,11 +256,13 @@ git commit -m "feat: add required max_gpus_per_node to the GPU schema"
 ### Task 2: Correct B200 capacity to 180GB
 
 **Files:**
+
 - Modify: `scripts/fetch-gpus.ts:68-82` (the `nvidia-b200-192gb` block)
 - Regenerate: `src/data/gpus.json`
 - Test: `src/utils/gpus.test.ts`
 
 **Interfaces:**
+
 - Consumes: `GPU.max_gpus_per_node` from Task 1 (the row already carries 8; this task does not touch it).
 - Produces: nothing new. The row id `nvidia-b200-192gb` is unchanged.
 
@@ -337,11 +341,13 @@ git commit -m "fix: list B200 at its allocatable 180GB rather than 192GB stack s
 ### Task 3: Split GB300 into HGX B300 and NVL72 rows
 
 **Files:**
+
 - Modify: `scripts/fetch-gpus.ts:83-97` (the `nvidia-gb300-288gb` block, plus a new sibling object after it)
 - Regenerate: `src/data/gpus.json`
 - Test: `src/utils/gpus.test.ts`
 
 **Interfaces:**
+
 - Consumes: `GPU.max_gpus_per_node` from Task 1.
 - Produces: a new GPU id `nvidia-gb300-nvl72` with `max_gpus_per_node: 72` — the only row in the database above 8. Task 4's engine test uses it conceptually; Task 6's UI reads its bound.
 
@@ -450,11 +456,13 @@ git commit -m "feat: add GB300 NVL72 as a 72-GPU row alongside HGX B300"
 ### Task 4: Widen the engine guard to `MAX_GPUS_PER_NODE`
 
 **Files:**
+
 - Modify: `src/engines/constants.ts` (add the exported constant)
 - Modify: `src/engines/multi-gpu.ts:228` (doc comment) and `:253-255` (the guard)
 - Test: `src/engines/multi-gpu.test.ts:418-440`, `src/engines/multi-node.test.ts:169`
 
 **Interfaces:**
+
 - Consumes: nothing from earlier tasks.
 - Produces: `export const MAX_GPUS_PER_NODE = 72` from `src/engines/constants.ts`. Task 5 imports it as the fallback bound for a GPU-less store state.
 
@@ -606,11 +614,13 @@ git commit -m "feat: widen the per-node GPU guard from 8 to 72"
 ### Task 5: Clamp the GPU count at the store boundary
 
 **Files:**
+
 - Create: `src/utils/gpuLimits.ts`
 - Create: `src/utils/gpuLimits.test.ts`
 - Modify: `src/store/uiStore.ts:170` (`setSelectedGPU`) and `:177` (`setNumGPUs`)
 
 **Interfaces:**
+
 - Consumes: `GPU.max_gpus_per_node` (Task 1), `MAX_GPUS_PER_NODE` from `@engines/constants` (Task 4).
 - Produces: `clampGPUCount(numGPUs: number, gpu: GPU | null): number` from `@utils/gpuLimits`. Task 6's selector imports nothing from it — the UI reads the bound directly — but relies on the store never holding an out-of-range value.
 
@@ -777,10 +787,12 @@ git commit -m "feat: clamp the per-node GPU count to the selected GPU bound"
 ### Task 6: Drive the slider from the selected GPU and fix its tooltip
 
 **Files:**
+
 - Modify: `src/components/inputs/GPUCountSelector.tsx` (whole component)
 - Test: `src/components/inputs/GPUCountSelector.test.tsx` (create)
 
 **Interfaces:**
+
 - Consumes: `GPU.max_gpus_per_node` (Task 1), the clamping store actions (Task 5).
 - Produces: nothing consumed elsewhere.
 
@@ -1013,11 +1025,13 @@ git commit -m "feat: bound the GPU count slider by the selected GPU domain size"
 ### Task 7: Update the project documentation
 
 **Files:**
+
 - Modify: `CLAUDE.md`
 - Modify: `CHANGELOG.md`
 - Modify: `README.md` (only if it states a GPU count or a per-server maximum — grep first)
 
 **Interfaces:**
+
 - Consumes: everything above.
 - Produces: nothing.
 

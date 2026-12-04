@@ -177,6 +177,7 @@ bottleneck at 7.2 TB/s. `FABRIC_REFERENCE_GBPS = 1600` remains a reference
 point and its comment stays accurate; it was never a maximum.
 
 Tests asserting the old bound must move with it:
+
 - `src/engines/multi-gpu.test.ts:431` — asserts a throw above 8
 - `src/engines/multi-node.test.ts:169` — matches the literal message
   `/numGPUs must be between 1 and 8/`

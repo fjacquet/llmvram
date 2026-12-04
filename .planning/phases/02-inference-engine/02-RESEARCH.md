@@ -9,6 +9,7 @@
 The inference engine is the core calculation layer that estimates VRAM requirements and performance for running LLM inference workloads. This phase implements pure, testable calculation functions that handle quantization formats, KV cache sizing with GQA/MQA support, MoE architectures, and performance estimation using roofline analysis.
 
 **Key technical challenges:**
+
 - Quantization formats have 10-30% overhead beyond theoretical bit-packing (GPTQ 4-bit is ~4.5-4.8 bits/param, not 4.0)
 - KV cache calculation must account for GQA/MQA reductions (n_kv_heads / n_heads ratio)
 - MoE models load ALL expert weights in VRAM, not just active parameters
@@ -27,6 +28,7 @@ The inference engine is the core calculation layer that estimates VRAM requireme
 | **Zod**        | 3.x     | Runtime validation + type generation | Already established in Phase 1. Validates calculation inputs, generates TypeScript types. Single source of truth for data contracts.                                                                 |
 
 **Installation:**
+
 ```bash
 # Already installed in Phase 1
 npm install decimal.js@^10
@@ -73,6 +75,7 @@ src/
 **Why:** Enables testing, Web Worker compatibility, potential server-side execution
 
 **Example:**
+
 ```typescript
 // engines/quantization.ts
 import Decimal from 'decimal.js'
@@ -154,6 +157,7 @@ export function calculateModelWeightVRAM(
 **Why:** GQA/MQA reduce KV cache by n_kv_heads / n_heads ratio (e.g., 8x reduction for Llama 3 70B)
 
 **Example:**
+
 ```typescript
 // engines/kv-cache.ts
 import Decimal from 'decimal.js'
@@ -220,6 +224,7 @@ function getPrecisionBytes(precision: string): Decimal {
 **Why:** Routing is dynamic, so all experts must be in VRAM. Mixtral 8x7B needs ~47GB, not 13GB.
 
 **Example:**
+
 ```typescript
 // engines/inference.ts
 import Decimal from 'decimal.js'
@@ -322,6 +327,7 @@ function calculateActivationMemory(
 **Why:** LLM inference is memory-bound, so bandwidth is the primary bottleneck
 
 **Example:**
+
 ```typescript
 // engines/performance.ts
 import Decimal from 'decimal.js'
@@ -396,6 +402,7 @@ export function estimatePerformance(
 **Why:** Heavy calculations (large models, complex quantization) can block main thread
 
 **Example:**
+
 ```typescript
 // workers/calculation.worker.ts
 import { calculateInferenceVRAM } from '@/engines/inference'
@@ -459,6 +466,7 @@ self.onmessage = (event: MessageEvent<CalculationRequest>) => {
 ```
 
 **React Hook Integration:**
+
 ```typescript
 // hooks/useInferenceCalculation.ts
 import { useEffect, useState } from 'react'
@@ -546,11 +554,13 @@ export function useInferenceCalculation(
 **What goes wrong:** Assuming 4-bit quantization = exactly 0.5 bytes per parameter. Reality: GPTQ/AWQ/GGUF add metadata overhead (grouping, scales, zero-points).
 
 **Consequences:**
+
 - 10-30% VRAM underestimation for quantized models
 - "Model should fit" but OOMs in practice
 - User loses trust in calculator
 
 **Prevention:**
+
 - Use verified overhead multipliers:
   - GPTQ 4-bit: 1.1-1.3x (use 1.2x conservative)
   - AWQ 4-bit: 1.15-1.25x (use 1.2x conservative)
@@ -559,6 +569,7 @@ export function useInferenceCalculation(
 - Source: [GGUF vs GPTQ vs AWQ (2026)](https://localaimaster.com/blog/quantization-explained)
 
 **Test case:**
+
 ```typescript
 // Test that quantization includes overhead
 expect(getBytesPerParameter('gptq').toNumber()).toBeGreaterThan(0.5)
@@ -572,17 +583,20 @@ expect(getBytesPerParameter('gptq').toNumber()).toBeLessThanOrEqual(0.65)
 **What goes wrong:** Using standard KV cache formula without n_kv_heads factor. Overestimates VRAM for Llama 3, Mistral, and other GQA models.
 
 **Consequences:**
+
 - 2-8x KV cache overestimation for GQA/MQA models
 - Users think they need more VRAM than required
 - Competitive disadvantage vs accurate calculators
 
 **Prevention:**
+
 - Always multiply KV cache by `(n_kv_heads / n_heads)` ratio
 - Llama 3 70B: 8 KV heads / 64 query heads = 0.125x (8x reduction)
 - Mistral 7B: 8 KV heads / 32 query heads = 0.25x (4x reduction)
 - Source: [NVIDIA GQA Documentation](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/)
 
 **Test case:**
+
 ```typescript
 // Llama 3 70B with GQA should have 8x smaller KV cache than MHA
 const llamaMHA = calculateKVCacheVRAM({ ...params, model: { ...llama70b, num_kv_heads: 64 } })
@@ -597,17 +611,20 @@ expect(llamaMHA.div(llamaGQA).toNumber()).toBeCloseTo(8, 1)
 **What goes wrong:** Using Mixtral's "13B active" instead of "46.7B total" for VRAM calculation.
 
 **Consequences:**
+
 - 3.6x VRAM underestimation (13B vs 47B)
 - Complete OOM on models that "should fit easily"
 - Critical trust issue
 
 **Prevention:**
+
 - ALWAYS use `num_parameters_billion` field for VRAM (total params)
 - For MoE: ALL expert weights must be in VRAM (routing is dynamic)
 - Only use active params for activation memory, not model weights
 - Source: [HuggingFace MoE Explanation](https://huggingface.co/blog/moe)
 
 **Database requirement:**
+
 ```json
 // models.json - Mixtral entry MUST have total params
 {
@@ -626,16 +643,19 @@ expect(llamaMHA.div(llamaGQA).toNumber()).toBeCloseTo(8, 1)
 **What goes wrong:** Using JavaScript native numbers for GB calculations. Floating-point errors compound.
 
 **Consequences:**
+
 - Errors like "24.0000000001 GB" displayed to user
 - Calculation inconsistencies across different inputs
 - Accumulating errors in complex calculations
 
 **Prevention:**
+
 - **ALWAYS use Decimal.js** for memory arithmetic
 - Only convert to number at final display step
 - Test with known-good values
 
 **Example:**
+
 ```typescript
 // BAD
 const modelVRAM = (numParams * 1e9 * 2) / 1024 ** 3 // ❌ Native number precision
@@ -651,16 +671,19 @@ const modelVRAM = new Decimal(numParams).mul(1e9).mul(2).div(1024).div(1024).div
 **What goes wrong:** Assuming LLM inference is always memory-bound, ignoring compute-bound scenarios.
 
 **Consequences:**
+
 - Incorrect performance estimates for small models on high-bandwidth GPUs
 - Missing compute bottlenecks for quantized models (reduced memory pressure)
 
 **Prevention:**
+
 - Calculate BOTH memory-bound and compute-bound estimates
 - Use roofline model: `min(memory_bound, compute_bound)`
 - Clearly indicate bottleneck in results
 - Source: [Roofline Model Overview](https://jax-ml.github.io/scaling-book/roofline/)
 
 **Test case:**
+
 ```typescript
 // Small quantized model on H100 might be compute-bound
 const perf = estimatePerformance(llama2_7b_int4, h100_80gb, 'int4', 1)
@@ -675,10 +698,12 @@ expect(perf.bottleneck).toBeDefined()
 **What goes wrong:** Calculating pure model + KV cache, forgetting PyTorch/CUDA overhead.
 
 **Consequences:**
+
 - 500MB-1.5GB underestimation
 - Model "fits" in calculator but OOMs in reality
 
 **Prevention:**
+
 - Add 1.0GB constant framework overhead (conservative)
 - PyTorch: ~500MB-1GB
 - CUDA context: ~200-500MB per GPU
@@ -853,11 +878,13 @@ describe('calculateInferenceVRAM', () => {
 ### 1. FP8 Quantization Support
 
 **What we know:**
+
 - H100/Blackwell have native FP8 support (2x faster than FP16)
 - NVIDIA Transformer Engine uses FP8 for weights and activations
 - ~1 byte per parameter (vs 2 for FP16)
 
 **What's unclear:**
+
 - Exact overhead multiplier for FP8 formats (E4M3 vs E5M2)
 - Framework support status (PyTorch 2.x, HuggingFace transformers)
 - Quality degradation vs FP16 (is it transparent?)
@@ -869,11 +896,13 @@ describe('calculateInferenceVRAM', () => {
 ### 2. TTFT Prefill Calculation Accuracy
 
 **What we know:**
+
 - TTFT = prefill phase (process entire prompt)
 - Roughly inversely proportional to tokens/sec
 - Recent optimizations (SpecPrefill) reduce TTFT by 7x
 
 **What's unclear:**
+
 - Accurate prefill FLOPs formula (differs from decode)
 - Impact of prompt length on prefill time (linear? quadratic?)
 - Flash Attention impact on prefill performance
@@ -885,11 +914,13 @@ describe('calculateInferenceVRAM', () => {
 ### 3. Activation Memory Precision
 
 **What we know:**
+
 - Activations scale with batch_size * seq_len
 - MLP intermediate layers dominate (4x hidden_size expansion)
 - Less important for inference than training
 
 **What's unclear:**
+
 - Exact per-layer activation breakdown
 - Impact of memory-efficient attention (Flash Attention)
 - Recomputation vs storage tradeoffs
@@ -901,11 +932,13 @@ describe('calculateInferenceVRAM', () => {
 ### 4. Worker Pool vs Single Worker
 
 **What we know:**
+
 - Single calculation takes <100ms for typical models
 - Worker creation has ~10-50ms overhead
 - UI only blocks if calculation is synchronous
 
 **What's unclear:**
+
 - Does calculator need parallel calculations (compare multiple configs)?
 - Is worker pool complexity justified for Phase 2?
 
@@ -918,36 +951,43 @@ describe('calculateInferenceVRAM', () => {
 ### Primary (HIGH confidence)
 
 **Quantization formats and overhead:**
+
 - [GGUF vs GPTQ vs AWQ (2026)](https://localaimaster.com/blog/quantization-explained) - Verified overhead multipliers
 - [GGUF Quantization Overview](https://gist.github.com/Artefact2/b5f810600771265fc1e39442288e8ec9) - Bits per parameter for GGUF variants
 - [Practical GGUF Quantization Guide](https://enclaveai.app/blog/2025/11/12/practical-quantization-guide-iphone-mac-gguf/) - Q4_K_M vs Q4_0 differences
 
 **KV cache and GQA/MQA:**
+
 - [NVIDIA: Mastering LLM Inference Optimization](https://developer.nvidia.com/blog/mastering-llm-techniques-inference-optimization/) - KV cache formula with GQA
 - [IBM: Grouped Query Attention (GQA)](https://www.ibm.com/think/topics/grouped-query-attention) - GQA ratio explanation
 - [NVIDIA TensorRT-LLM: GQA Documentation](https://nvidia.github.io/TensorRT-LLM/advanced/gpt-attention.html) - Technical GQA implementation
 
 **MoE architectures:**
+
 - [HuggingFace: Mixture of Experts Explained](https://huggingface.co/blog/moe) - MoE memory requirements
 - [DeepSeek MoE Architecture](https://www.chipstrat.com/p/deepseek-moe-and-v2) - Expert loading patterns
 - [NVIDIA: MoE Powers Frontier AI](https://blogs.nvidia.com/blog/mixture-of-experts-frontier-models/) - Industry MoE adoption
 
 **Performance estimation (Roofline):**
+
 - [All About Rooflines](https://jax-ml.github.io/scaling-book/roofline/) - Roofline model formula
 - [Memory Bandwidth in LLM Speed](https://www.hardware-corner.net/memory-bandwidth-llm-speed/) - Memory-bound tokens/sec
 - [Roofline Model - Wikipedia](https://en.wikipedia.org/wiki/Roofline_model) - Arithmetic intensity
 
 **TTFT and prefill:**
+
 - [NVIDIA NIM Metrics](https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html) - TTFT definition
 - [Anyscale: LLM Latency Metrics](https://docs.anyscale.com/llm/serving/benchmarking/metrics) - Prefill vs decode
 - [How to Estimate TTFT](https://apxml.com/posts/how-to-estimate-llm-time-to-first-token-ttft) - TTFT calculation approach
 
 **Web Workers:**
+
 - [Web Workers with React + TypeScript](https://blog.logrocket.com/web-workers-react-typescript/) - Integration patterns
 - [React Performance: Web Workers](https://stevekinney.com/courses/react-performance/web-workers-with-react) - Offloading computation
 - [Advanced Web Workers in React](https://medium.com/@arthur.arslanoov/mastering-web-workers-in-react-advanced-patterns-for-thread-safe-performance-4498503c7fb9) - Thread-safe patterns
 
 **Decimal.js:**
+
 - [Decimal.js GitHub](https://github.com/MikeMcl/decimal.js) - Official documentation
 - [Decimal.js API](https://mikemcl.github.io/decimal.js/) - Method reference
 - [Decimal.js vs BigNumber.js](https://medium.com/@josephgathumbi/decimal-js-vs-c1471b362181) - Library comparison
@@ -967,6 +1007,7 @@ describe('calculateInferenceVRAM', () => {
 ## Metadata
 
 **Confidence breakdown:**
+
 - Quantization overhead: HIGH - Verified with multiple 2025-2026 sources
 - KV cache formula: HIGH - Official NVIDIA documentation
 - GQA/MQA ratios: HIGH - Verified in model architectures (Llama 3, Mistral)
@@ -981,6 +1022,7 @@ describe('calculateInferenceVRAM', () => {
 **Re-validate before Phase 3:** FP8 support, TTFT prefill precision, activation memory formulas
 
 **Critical for Phase 2 success:**
+
 1. ✅ Quantization overhead multipliers
 2. ✅ KV cache GQA/MQA formula
 3. ✅ MoE total vs active parameters

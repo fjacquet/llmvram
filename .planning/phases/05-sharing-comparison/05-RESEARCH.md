@@ -417,12 +417,14 @@ function Field({ label, value, isDifferent }: FieldProps) {
 **Why it happens:** Configuration state includes model architecture details, GPU specs, and multiple parameters. JSON serialization without compression is verbose.
 
 **How to avoid:**
+
 - **Always compress** with lz-string (`compressToEncodedURIComponent`)
 - **Partialize aggressively**: Only serialize essential fields for reconstruction (IDs, not full objects)
 - **Test with max data**: Test URL generation with largest model (e.g., Llama 3 405B) and maximum parameters
 - **Add size check**: Log warning if compressed URL > 1800 chars
 
 **Warning signs:**
+
 - URL looks truncated when copied
 - State doesn't restore correctly after reload
 - Browser address bar shows incomplete URL
@@ -434,11 +436,13 @@ function Field({ label, value, isDifferent }: FieldProps) {
 **Why it happens:** URL state references data by ID. If referenced data changes or is removed, hydration fails silently.
 
 **How to avoid:**
+
 - **Graceful fallback**: If modelId not found, set `selectedModel: null` and show info toast ("Model from URL not found")
 - **Version URLs** (optional): Include schema version in URL state. Future-proof against breaking changes.
 - **Validate on hydrate**: Use Zod schema to validate structure. Catch parse errors and reset to defaults.
 
 **Warning signs:**
+
 - User reports "my shared link doesn't work"
 - State partially loads (some fields missing)
 - Console errors during hydration
@@ -450,11 +454,13 @@ function Field({ label, value, isDifferent }: FieldProps) {
 **Why it happens:** Bidirectional sync (store → URL and URL → store) without cycle detection.
 
 **How to avoid:**
+
 - **Check before update**: In `setItem`, compare new hash with current hash. Only update if different.
 - **Debounce hash updates**: Debounce `setItem` by 300ms to batch rapid changes.
 - **Use `replaceState` not `pushState`**: Avoid polluting browser history with every parameter change.
 
 **Warning signs:**
+
 - Browser freezes
 - URL constantly changes
 - Console shows rapid hash updates
@@ -466,11 +472,13 @@ function Field({ label, value, isDifferent }: FieldProps) {
 **Why it happens:** Mixing UI preferences (dark mode, sidebar collapsed) with shareable configuration state.
 
 **How to avoid:**
+
 - **Two persistence strategies**: localStorage for UI preferences (dark mode), URL hash for configuration state (model, GPU, quantization)
 - **Separate stores** (optional): `uiStore` for preferences, `configStore` for shareable config
 - **Document partialize**: Comment which fields go to URL vs localStorage
 
 **Warning signs:**
+
 - User complains "your link forced dark mode on me"
 - Theme preference doesn't persist across sessions
 
@@ -481,12 +489,14 @@ function Field({ label, value, isDifferent }: FieldProps) {
 **Why it happens:** No limit on snapshot count. Each snapshot stores large result objects.
 
 **How to avoid:**
+
 - **Enforce max snapshots**: 3 maximum (based on requirement). Remove oldest when adding 4th.
 - **Cache wisely**: Store minimal results needed for comparison (VRAM total, fit status). Don't cache full breakdown.
 - **Clear on navigate**: Reset comparison state when user leaves comparison view.
 - **Add warning**: Show UI message "Comparison limited to 3 configurations" when limit reached.
 
 **Warning signs:**
+
 - Comparison view slow to render
 - High memory usage in DevTools
 - Users confused why they can't add more configs
@@ -498,11 +508,13 @@ function Field({ label, value, isDifferent }: FieldProps) {
 **Why it happens:** Decimal.js objects aren't JSON-serializable by default.
 
 **How to avoid:**
+
 - **Convert to number for URL**: `decimalValue.toNumber()` before serializing. Precision loss acceptable for URL state.
 - **Or use superjson**: Register Decimal as custom type. Adds ~8kb to bundle.
 - **Preferred approach**: Store numeric inputs in URL (sequenceLength: 4096), recalculate on hydrate. Don't store calculation results in URL.
 
 **Warning signs:**
+
 - URL contains `{"value":"4.5","exp":0}` instead of `4.5`
 - Hydration fails with "expected number, got object"
 

@@ -51,11 +51,13 @@
 ### Task 1: Bound activation memory by the prefill chunk
 
 **Files:**
+
 - Modify: `src/engines/constants.ts` (append after `FLASH_ATTENTION_LONG_THRESHOLD`, ~line 374)
 - Modify: `src/engines/inference.ts:82-101` (`calculateActivationMemory`)
 - Test: `src/engines/inference.test.ts`
 
 **Interfaces:**
+
 - Consumes: nothing from earlier tasks.
 - Produces: `PREFILL_CHUNK_TOKENS: number` exported from `src/engines/constants.ts`. `calculateActivationMemory(model: Model, sequenceLength: number, batchSize: number): Decimal` — signature unchanged.
 
@@ -187,11 +189,13 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ### Task 2: Explicit MoE active parameters with a derived fallback
 
 **Files:**
+
 - Modify: `src/utils/schemas.ts` (`ModelSchema`, after `num_experts_per_token`, ~line 75)
 - Modify: `src/engines/inference.ts:35-50` (`calculateMoEActiveParams`)
 - Test: `src/engines/inference.test.ts`
 
 **Interfaces:**
+
 - Consumes: nothing from Task 1.
 - Produces: `Model.active_parameters_billion?: number`. `calculateMoEActiveParams(model: Model): number` — signature unchanged, three-tier behaviour.
 
@@ -358,6 +362,7 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 This task changes a public signature, so every call site moves with it. Splitting it would leave the build red between tasks.
 
 **Files:**
+
 - Modify: `src/engines/constants.ts` (append `PREFILL_MFU`)
 - Modify: `src/engines/types.ts:70-81` (`PerformanceEstimate`)
 - Modify: `src/engines/performance.ts` (whole `estimatePerformance` body and `PerformanceParams`)
@@ -368,6 +373,7 @@ This task changes a public signature, so every call site moves with it. Splittin
 - Test: `src/engines/performance.test.ts`, `src/store/comparisonStore.test.ts`
 
 **Interfaces:**
+
 - Consumes: `calculateMoEActiveParams` from Task 2.
 - Produces:
   - `PerformanceParams` gains a **required** `sequenceLength: number`.
@@ -849,11 +855,13 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ### Task 4: Raise the sequence-length caps
 
 **Files:**
+
 - Modify: `src/utils/schemas.ts` (add `MAX_SEQUENCE_LENGTH`; `TrainingInputSchema.sequenceLength` at line 119)
 - Modify: `src/engines/types.ts:87,92` (`CalculationInputSchema.sequenceLength` and its doc comment)
 - Test: `src/store/urlSerializer.test.ts`
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: `MAX_SEQUENCE_LENGTH: number` (= 10_485_760) exported from `src/utils/schemas.ts`.
 
@@ -985,10 +993,12 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ### Task 5: Sequence-length slider — dynamic maximum, native-context marker, warning
 
 **Files:**
+
 - Modify: `src/components/inputs/SequenceLengthInput.tsx` (whole file)
 - Test: `src/components/inputs/SequenceLengthInput.test.tsx` (create if absent)
 
 **Interfaces:**
+
 - Consumes: `MAX_SEQUENCE_LENGTH` from Task 4; `selectedModel` from `useUIStore` (field exists, `uiStore.ts:39`).
 - Produces: no exported API beyond the component.
 
@@ -1211,10 +1221,12 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ### Task 6: Surface prefill time in the results panel
 
 **Files:**
+
 - Modify: `src/components/layout/ResultsPanel.tsx:584-615` (Performance Estimate grid)
 - Modify: `src/utils/exportPptx.ts:339,350` (TTFT formatting)
 
 **Interfaces:**
+
 - Consumes: `prefillSeconds`, `prefillBottleneck`, `prefillEstimateDegraded` from Task 3.
 - Produces: no exported API.
 
@@ -1332,10 +1344,12 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 This is a data task. Correctness comes from verification, not from recall.
 
 **Files:**
+
 - Modify: `src/data/models.json` (33 MoE entries)
 - Modify: `scripts/fetch-models.ts`
 
 **Interfaces:**
+
 - Consumes: the `active_parameters_billion` schema field from Task 2.
 - Produces: verified data; no code API.
 
@@ -1461,11 +1475,13 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
 ### Task 8: Documentation
 
 **Files:**
+
 - Modify: `CHANGELOG.md`
 - Modify: `README.md`
 - Modify: `src/components/guide/GuidePage.tsx` (TTFT copy at lines ~392, ~561, ~584)
 
 **Interfaces:**
+
 - Consumes: everything above.
 - Produces: no code API.
 

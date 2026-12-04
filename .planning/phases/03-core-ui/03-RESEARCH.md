@@ -46,6 +46,7 @@ Critical considerations: Tailwind v4 requires explicit @custom-variant configura
 | sonner      | react-hot-toast      | sonner has better stacking, keyboard shortcuts              |
 
 **Installation:**
+
 ```bash
 npm install @headlessui/react
 ```
@@ -91,6 +92,7 @@ src/
 **What:** Single store for all form inputs, calculated results, and UI preferences.
 **When to use:** For app-wide state that multiple components read/write.
 **Example:**
+
 ```typescript
 // src/store/uiStore.ts
 import { create } from 'zustand'
@@ -165,6 +167,7 @@ export const useUIStore = create<UIState>()(
 **What:** Class-based dark mode with localStorage persistence and FOUC prevention.
 **When to use:** Always, for Phase 3 requirement VIZ-07.
 **Example:**
+
 ```typescript
 // src/hooks/useDarkMode.ts
 import { useEffect } from 'react'
@@ -225,6 +228,7 @@ export function useDarkMode() {
 **What:** Connect Zustand store to useInferenceCalculation hook for automatic updates.
 **When to use:** In ResultsPanel component to trigger calculations on input change.
 **Example:**
+
 ```typescript
 // src/components/layout/ResultsPanel.tsx
 import { useUIStore } from '@store/uiStore'
@@ -290,6 +294,7 @@ export function ResultsPanel() {
 **What:** Donut chart wrapped in ResponsiveContainer with explicit aspect ratio.
 **When to use:** For VIZ-01 memory breakdown visualization.
 **Example:**
+
 ```typescript
 // src/components/outputs/VRAMBreakdownChart.tsx
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts'
@@ -346,6 +351,7 @@ export function VRAMBreakdownChart({ breakdown }: Props) {
 **What:** Model/GPU selector with search, custom input, and keyboard navigation.
 **When to use:** For ModelSelector and GPUSelector components.
 **Example:**
+
 ```typescript
 // src/components/inputs/ModelSelector.tsx
 import { Combobox, ComboboxInput, ComboboxOptions, ComboboxOption } from '@headlessui/react'
@@ -432,6 +438,7 @@ export function ModelSelector({ selected, onChange }: Props) {
 **Why it happens:** Tailwind v4 changed from JavaScript config to CSS-first configuration. The default dark mode uses prefers-color-scheme media query. To enable class-based dark mode (required for toggle), you MUST explicitly declare @custom-variant in your CSS.
 
 **How to avoid:**
+
 ```css
 /* src/index.css - REQUIRED for class-based dark mode */
 @import "tailwindcss";
@@ -442,11 +449,13 @@ export function ModelSelector({ selected, onChange }: Props) {
 Without this line, document.documentElement.classList.add('dark') has no effect on Tailwind classes.
 
 **Warning signs:**
+
 - Dark mode toggle changes localStorage but UI doesn't update
 - DevTools shows .dark class on <html> but styles don't apply
 - prefers-color-scheme works but manual toggle doesn't
 
 **Sources:**
+
 - [How I Fixed Tailwind CSS v4 Dark Mode Not Working](https://medium.com/@balpetekserhat/how-i-fixed-tailwind-css-v4-dark-mode-not-working-in-a-vite-react-project-d7f0b3a31184)
 - [Tailwind v4 @custom-variant discussion](https://github.com/tailwindlabs/tailwindcss/discussions/16974)
 
@@ -459,6 +468,7 @@ Without this line, document.documentElement.classList.add('dark') has no effect 
 **Why it happens:** React renders, Zustand hydrates from localStorage, useEffect runs, THEN dark class is applied. CSS paint happens before JavaScript runs.
 
 **How to avoid:**
+
 ```html
 <!-- index.html - inline script in <head> BEFORE stylesheets -->
 <head>
@@ -482,11 +492,13 @@ Without this line, document.documentElement.classList.add('dark') has no effect 
 This synchronous script runs before first paint, applying dark class before CSS evaluates.
 
 **Warning signs:**
+
 - White flash on page load even with dark mode enabled
 - Users complain about "blinding white screen" when opening app
 - Dark mode works but initial render is light
 
 **Sources:**
+
 - [Tailwind CSS Dark Mode Docs](https://tailwindcss.com/docs/dark-mode)
 
 ---
@@ -498,6 +510,7 @@ This synchronous script runs before first paint, applying dark class before CSS 
 **Why it happens:** Type mismatch between @types/react 18.2.74+ and Recharts 3.x types. ResponsiveContainer expects children to be React.ReactElement but TypeScript infers React.ReactNode.
 
 **How to avoid:**
+
 ```typescript
 // Explicit child component extraction
 function ChartContent() {
@@ -522,11 +535,13 @@ function ChartContent() {
 Alternatively, set skipLibCheck: true in tsconfig.json (not recommended for strict projects).
 
 **Warning signs:**
+
 - TypeScript error during build but app works in dev
 - Error mentions "Type 'ReactElement' is not assignable"
 - Chart renders correctly but CI/CD fails
 
 **Sources:**
+
 - [Recharts Issue #2385](https://github.com/recharts/recharts/issues/2385)
 
 ---
@@ -538,6 +553,7 @@ Alternatively, set skipLibCheck: true in tsconfig.json (not recommended for stri
 **Why it happens:** Recharts components require explicit width and height. Without ResponsiveContainer, charts default to 0x0 or use hardcoded pixel values.
 
 **How to avoid:**
+
 ```typescript
 // WRONG - fixed size
 <PieChart width={400} height={400}>
@@ -557,11 +573,13 @@ Alternatively, set skipLibCheck: true in tsconfig.json (not recommended for stri
 The outer div must have explicit height (Tailwind h-80, or height: 320px). ResponsiveContainer fills parent dimensions.
 
 **Warning signs:**
+
 - Chart invisible on some screen sizes
 - Horizontal scroll on mobile
 - Chart doesn't resize when sidebar opens/closes
 
 **Sources:**
+
 - [Recharts ResponsiveContainer Docs](https://recharts.github.io/en-US/examples/StackedBarChart/)
 
 ---
@@ -573,6 +591,7 @@ The outer div must have explicit height (Tailwind h-80, or height: 320px). Respo
 **Why it happens:** Recharts renders SVG without ARIA roles or keyboard handlers. Default output is visual-only.
 
 **How to avoid:**
+
 ```typescript
 // Add ARIA roles and text alternative
 <div role="img" aria-label="VRAM breakdown chart showing memory allocation">
@@ -607,6 +626,7 @@ The outer div must have explicit height (Tailwind h-80, or height: 320px). Respo
 ```
 
 Also provide a table view as alternative:
+
 ```typescript
 <button onClick={() => setViewMode(mode === 'chart' ? 'table' : 'chart')}>
   Toggle table view
@@ -614,11 +634,13 @@ Also provide a table view as alternative:
 ```
 
 **Warning signs:**
+
 - Lighthouse Accessibility score below 90
 - Screen reader only announces "image" with no content
 - Can't tab to chart elements
 
 **Sources:**
+
 - [Creating Accessible Data for Charts](https://216digital.com/creating-accessible-data-for-charts-and-graphs/)
 - [WCAG Best Practices 2026](https://www.thewcag.com/best-practices)
 
@@ -631,6 +653,7 @@ Also provide a table view as alternative:
 **Why it happens:** React 19 useFormStatus only works in child components of <form> element. Can't be called in same component that renders <form>.
 
 **How to avoid:**
+
 ```typescript
 // WRONG - in same component as form
 function MyForm() {
@@ -656,10 +679,12 @@ function MyForm() {
 For this project: Unlikely to need useFormStatus since calculations are instant (Web Worker). Use useInferenceCalculation's loading state instead.
 
 **Warning signs:**
+
 - Error mentions "useFormStatus must be called from a component inside"
 - Hook returns undefined or null unexpectedly
 
 **Sources:**
+
 - [React 19 useFormStatus Docs](https://react.dev/reference/react-dom/hooks/useFormStatus)
 - [Avoid using React's useFormStatus](https://allanlasser.com/posts/2024-01-26-avoid-using-reacts-useformstatus)
 
@@ -672,6 +697,7 @@ For this project: Unlikely to need useFormStatus since calculations are instant 
 **Why it happens:** Zustand persist middleware is asynchronous. First render happens with initial state, then useEffect hydrates from localStorage.
 
 **How to avoid:**
+
 ```typescript
 // Add hasHydrated flag to store
 interface UIState {
@@ -709,11 +735,13 @@ function MyComponent() {
 For dark mode specifically, the inline <script> in index.html (Pitfall 2) avoids this issue.
 
 **Warning signs:**
+
 - State flickers on first load
 - localStorage values ignored on mount
 - Tests fail because state not initialized
 
 **Sources:**
+
 - [Zustand TypeScript Best Practices 2026](https://tessl.io/skills/github/jezweb/claude-skills/zustand-state-management)
 
 ## Code Examples
@@ -915,6 +943,7 @@ function App() {
 | Manual form state management     | React Hook Form or native React 19 actions | 2024 (React 19)   | Less boilerplate, better performance             |
 
 **Deprecated/outdated:**
+
 - **React 18 form patterns**: React 19 useActionState/useFormStatus replace manual useState + async handlers (but this project may not need them since calculations are instant)
 - **Tailwind v3 JavaScript config**: v4 prefers CSS @theme blocks
 - **PostCSS for Tailwind**: v4 has first-party Vite plugin
@@ -967,6 +996,7 @@ function App() {
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - All libraries already installed and locked from Phase 1/2
 - Architecture patterns: HIGH - Zustand, Recharts, Tailwind patterns well-documented and verified
 - Dark mode implementation: HIGH - Official Tailwind docs + multiple verified sources for v4 specifics
@@ -977,6 +1007,7 @@ function App() {
 **Valid until:** ~30 days (Tailwind v4 and React 19 are stable, ecosystem changes slowly)
 
 **Next steps for planner:**
+
 1. Create component tasks following architecture patterns
 2. Start with Zustand store (foundation for all UI state)
 3. Build input components (model/GPU selectors, sliders, dropdowns)
