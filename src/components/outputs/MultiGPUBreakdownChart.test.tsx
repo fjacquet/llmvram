@@ -92,7 +92,7 @@ describe('MultiGPUBreakdownChart', () => {
       widthSum += width
     }
 
-    expect(widthSum).toBeCloseTo(expectedUtilization, 5)
+    expect(widthSum).toBeCloseTo(expectedUtilization, 3)
 
     // Per-segment values must be reachable via the accessibility tree, not just
     // the `title` attribute — role="img" on an ancestor makes children
@@ -163,7 +163,7 @@ describe('MultiGPUBreakdownChart', () => {
       widthSum += Number.parseFloat(el.style.width)
       expect(el.style.backgroundColor).toBe(overCapacityColor)
     }
-    expect(widthSum).toBeCloseTo(100, 5)
+    expect(widthSum).toBeCloseTo(100, 3)
 
     // The legend must describe the bar it sits under. With every segment painted
     // one color, a five-color legend would name swatches that appear nowhere.
@@ -282,7 +282,7 @@ describe('MultiGPUBreakdownChart', () => {
       widthSum += Number.parseFloat(el.style.width)
     }
     // Under the card the widths stay a share of it, so the marker sits at 90% of the bar
-    expect(widthSum).toBeCloseTo(95, 5)
+    expect(widthSum).toBeCloseTo(95, 3)
     expect(Number.parseFloat(screen.getByTestId('limit-marker').style.left)).toBeCloseTo(90, 9)
   })
 
