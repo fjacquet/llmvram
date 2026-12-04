@@ -41,6 +41,7 @@ The project's existing patterns are ideal: pure calculation engines using Decima
 | Decimal.js               | Native JavaScript numbers     | Would introduce floating-point precision errors in critical memory calculations    |
 
 **Installation:**
+
 ```bash
 # No new dependencies needed - all calculation engines are pure TypeScript
 # Reference libraries for validation only (not runtime dependencies)
@@ -66,6 +67,7 @@ src/engines/
 **When to use:** Always - training and inference have fundamentally different memory profiles
 
 **Example:**
+
 ```typescript
 // Source: Project architecture + PITFALLS.md #1
 // DON'T: Reuse inference logic for training
@@ -90,6 +92,7 @@ export function calculateTrainingVRAM(params) {
 **When to use:** For all parameter-efficient fine-tuning methods (LoRA, QLoRA, prefix tuning, etc.)
 
 **Example:**
+
 ```typescript
 // Source: PITFALLS.md #3 + HuggingFace Transformers docs
 export function calculateLoRAAdapterParams(
@@ -162,6 +165,7 @@ export function calculateLoRAMemory(params: {
 **When to use:** For all optimizer memory calculations
 
 **Example:**
+
 ```typescript
 // Source: PITFALLS.md #2 + HuggingFace Transformers docs
 export function calculateOptimizerStateMemory(
@@ -204,6 +208,7 @@ export function calculateOptimizerStateMemory(
 **When to use:** For multi-GPU training with DeepSpeed ZeRO-1/2/3
 
 **Example:**
+
 ```typescript
 // Source: DeepSpeed docs + PITFALLS.md #6
 export function calculateZeROMemory(params: {
@@ -503,6 +508,7 @@ export function estimateZeRO3Memory(params: {
 | Full batch size semantics            | Per-device micro-batch + accumulation               | 2023-2024          | Clarifies distributed training memory      |
 
 **Deprecated/outdated:**
+
 - **Simple "3x multiplier"**: Ignores that LoRA only trains adapters, causing massive overestimation
 - **Training precision affects all memory**: Optimizer states remain FP32 even in mixed precision
 - **KV cache in training**: Training doesn't use KV cache like inference does
@@ -560,6 +566,7 @@ export function estimateZeRO3Memory(params: {
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - All libraries are official and already in use (Decimal.js, Zod) or industry standard (PyTorch, Transformers, DeepSpeed)
 - Architecture: HIGH - Project already follows these patterns (separate engines, pure functions, Zod schemas)
 - Pitfalls: HIGH - All 16 pitfalls verified with official sources in PITFALLS.md (2026-02-10)
@@ -570,6 +577,7 @@ export function estimateZeRO3Memory(params: {
 **Valid until:** 2026-04-10 (60 days - stable domain, slow-moving official APIs)
 
 **Critical resources:**
+
 1. `.planning/research/PITFALLS.md` - Comprehensive pitfall catalog (16 verified issues)
 2. DeepSpeed memory estimation tools - `estimate_zero3_model_states_mem_needs_all_live`
 3. HuggingFace Transformers docs - LoRA/QLoRA configuration and memory patterns

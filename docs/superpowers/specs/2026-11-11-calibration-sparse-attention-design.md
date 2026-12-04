@@ -41,6 +41,7 @@ Two constants in `src/engines/constants.ts`, each with a source comment listing 
   (single request, or a batch whose queueing is known).
 
 Rules for a data point:
+
 - It must come from vLLM (any version from 0.8 on; older only if nothing newer exists, and say so).
 - The GPU, model, weight format, TP/EP degree, batch or concurrency, and input/output lengths
   must be stated or derivable. A point missing any of these is listed as rejected, with the reason.
@@ -52,6 +53,7 @@ Rules for a data point:
 
 **Too few points (the user wants everything in one PR, 2026-11-11):** the work doesn't wait for
 data.
+
 - **1 or 2 accepted vLLM points:** use the pessimistic end of those points, and label the ratio
   "provisional (n source[s])" in the constant's comment, ADR 0009 and the info tip.
 - **0 accepted points:** the only case that stops the build. The builder reports what was found
@@ -67,6 +69,7 @@ record the spread either way.
 
 `estimatePerformance` keeps every current field and meaning; those are now the _ceiling_. It adds
 `expected: { tokensPerSecond, timeToFirstToken, prefillSeconds }`:
+
 - both ratios are stored as efficiencies below 1 (_our call_, settled in review). Expected tok/s = ceiling × `DECODE_EFFICIENCY`; expected TTFT and prefill = ceiling ÷ `PREFILL_EFFICIENCY`. Expected is always slower.
 
 `perUserTokensPerSecond` and `perUserTimeToFirstToken` get the expected inputs wherever a figure
@@ -79,6 +82,7 @@ ratio later moves only the expected figures.
 ### P3. Where the two figures show
 
 Every place a tok/s, per-user tok/s, TTFT or prefill figure is shown:
+
 - `VerdictBlock`, `PerformanceSection`, `CapacitySection` if it shows speed;
 - the comparison view;
 - the PDF and PowerPoint exports.
@@ -115,11 +119,13 @@ carries both sources.
 ### P6. Sparse attention (DSA) in the engine
 
 New optional model fields, sourced from `config.json`:
+
 - `sparse_attention_topk` (`index_topk`);
 - `sparse_indexer_bytes_per_token`: the indexer's cache, summed over the layers that hold their
   own indexer. Bytes, because its dtype is FP8 plus scales; vLLM decides the real layout.
 
 Engine effects:
+
 - **Decode:** each step reads, per sequence, the KV of min(context, topk) tokens for the main
   attention, plus the indexer cache over the full context.
 - **Prefill:** main attention FLOPs are 2 × L × H × a × (2T − a), a = min(T, topk), instead of
@@ -142,6 +148,7 @@ keeps full-attention reads for that model (the safe direction) and lists it.
 ### P7. Mistral Large 4
 
 Add `mistralai-mistral-large-4-1t-a52b` (id per the existing pattern):
+
 - `num_parameters_billion` and `active_parameters_billion` from the safetensors summary or model
   card (~1T / 52B);
 - 72 layers, MoE 128 experts with 4 active plus 1 shared, MLA `use_mla`;

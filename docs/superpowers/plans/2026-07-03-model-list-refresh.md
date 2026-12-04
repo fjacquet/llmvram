@@ -249,9 +249,11 @@ Nemotron Llama 3.1 Nano 8B, Nemotron Llama 3.3 Super 49B
 ### Task 1: Update the model-database test to the new roster
 
 **Files:**
+
 - Modify: `src/utils/models.test.ts`
 
 **Interfaces:**
+
 - Consumes: `modelsData` (array of `Model`) imported from `@data/models.json`; `ModelSchema`, `validateModels` from `./schemas`.
 - Produces: nothing consumed by later tasks. This task redefines the invariants Task 2's data must satisfy.
 
@@ -426,10 +428,12 @@ git commit -m "test(models): re-point database tests to current-gen roster"
 ### Task 2: Refresh `models.json` (retire 26, add 13, re-sort)
 
 **Files:**
+
 - Modify: `src/data/models.json`
 - Test: `src/utils/models.test.ts` (from Task 1)
 
 **Interfaces:**
+
 - Consumes: the test invariants from Task 1.
 - Produces: a 52-entry `models.json` importable as before. New `id`s that later tasks reference: `qwen-qwen3.6-27b`, `qwen-qwen3.6-35b-a3b`, `deepseek-v4-flash`, `deepseek-v4-pro`, `zai-org-glm-5.2`, `moonshotai-kimi-k2-thinking`, `moonshotai-kimi-linear-48b-a3b`, `google-gemma-4-31b`, `google-gemma-4-12b`, `google-gemma-4-26b-a4b`, `mistralai-mistral-medium-3.5-128b`, `minimax-m3`, `nvidia-nemotron-3-ultra-550b-a55b`.
 
@@ -732,9 +736,11 @@ git commit -m "feat(models): refresh to July-2026 generation (retire 26, add 13,
 ### Task 3: Update the fetch-script `MODEL_IDS` to current-gen repos
 
 **Files:**
+
 - Modify: `scripts/fetch-models.ts:4-56` (the `MODEL_IDS` array and its comment)
 
 **Interfaces:**
+
 - Consumes: nothing from earlier tasks.
 - Produces: nothing consumed by later tasks. Keeps `npm run refresh:models` aligned with the curated roster.
 
@@ -799,11 +805,13 @@ git commit -m "chore(scripts): point fetch-models MODEL_IDS at current-gen repos
 ### Task 4: Update docs (CHANGELOG, README) and memory
 
 **Files:**
+
 - Modify: `CHANGELOG.md` (the `## [Unreleased]` section)
 - Modify: `README.md:43` (model-count + family list)
 - Modify: `/Users/fjacquet/.claude/projects/-Users-fjacquet-Projects-llmvram/memory/MEMORY.md` (current counts line)
 
 **Interfaces:**
+
 - Consumes: the final roster from Task 2.
 - Produces: nothing consumed by later tasks.
 
@@ -877,6 +885,7 @@ git commit -m "docs: record July-2026 model refresh (52 models)"
 ## Self-Review
 
 **Spec coverage:**
+
 - Add 13 current-gen models → Task 2 (data in the canonical JSON block). ✓
 - Retire 26 obsolete → Task 2 (RETIRE set) + guard. ✓
 - Re-sort alphabetically → Task 2 sort + Task 1 sort-invariant test. ✓

@@ -242,6 +242,7 @@ function validateInterconnect(
 ```
 
 **Key thresholds:**
+
 - NVLink 4/5: TP up to 8 GPUs with minimal overhead
 - PCIe 5.0: TP up to 4 GPUs acceptable, performance degrades beyond
 - PCIe 4.0: TP only 2 GPUs, recommend PP for larger configs
@@ -270,6 +271,7 @@ function validateInterconnect(
 
 **What goes wrong:** Calculator shows `memory_per_gpu = 80GB / 4 GPUs = 20GB`, but actual usage is 24GB per GPU
 **Why it happens:**
+
 - Embeddings replicated (2-5% of model)
 - Layer norms replicated (<1%)
 - NCCL buffers ~250MB per GPU, flat in the group size (**corrected 2026-09-16**: this line originally read "per peer GPU (200MB × 3 peers = 600MB)". That per-peer shape was the community estimate this document itself flagged for `nvidia-smi` validation, which never happened. Ring and tree allreduce give each rank a fixed handful of connections regardless of group size, so the figure does not scale with peers; linear growth reached 14.2GB/GPU on a 72-GPU node. See `NCCL_BUFFER_PER_GPU_GB` in `src/engines/constants.ts`.)
@@ -285,6 +287,7 @@ function validateInterconnect(
 **Consequences:** Pipeline parallelism estimate is 20-40% too low (KV cache not divided)
 
 **How to avoid:**
+
 ```typescript
 // WRONG - same formula for both
 const perGPU = total.div(numGPUs)
@@ -491,10 +494,12 @@ export const useUIStore = create<UIState>()(
 | Static NCCL buffers                 | Dynamic NCCL buffer sizing                | 2024 (NCCL 2.27+)     | Reduces small-message latency by 7.6x with symmetric memory                                              |
 
 **Deprecated/outdated:**
+
 - **Model parallelism without pipelining**: Original Megatron-LM (2019) did pure TP without PP, causing high communication overhead for large models. Modern approach uses 3D parallelism (TP × PP × DP).
 - **Naive gradient accumulation for PP**: Early pipeline implementations (GPipe) had 40-50% bubble overhead. Current implementations (DeepSpeed, Megatron) achieve 10-15% overhead with interleaved schedules.
 
 **Emerging (not yet for calculators):**
+
 - **Expert parallelism for MoE**: Separate dimension for sharding experts across GPUs (orthogonal to TP/PP)
 - **ZeRO-Offload for inference**: Offload inactive layers to CPU memory (impractical for latency-sensitive inference)
 
@@ -545,12 +550,14 @@ export const useUIStore = create<UIState>()(
 ## Metadata
 
 **Confidence breakdown:**
+
 - Tensor parallelism formula: MEDIUM - Derived from multiple sources (vLLM docs, Megatron paper, community articles) but not officially documented with exact percentages. Replication overhead (10-15%) and embedding replication (2-5%) are widely cited but need validation against real profiling.
 - Pipeline parallelism formula: MEDIUM - DeepSpeed documentation provides implementation details but not exact memory formulas. Activation stashing overhead (10-15%) inferred from academic papers, not official docs.
 - Interconnect bandwidth thresholds: HIGH - NVIDIA official blogs provide exact bandwidth numbers (NVLink 5.0 = 1800 GB/s, PCIe 5.0 = 128 GB/s). Scaling efficiency percentages (90-95% vs 60-70%) verified across multiple sources.
 - Visualization patterns: HIGH - Recharts official documentation with examples. Stacked bar chart pattern is standard and well-documented.
 
 **Limitations:**
+
 - No access to vLLM or DeepSpeed source code for exact formulas (relied on documentation and papers)
 - NCCL buffer sizing is hardware/network dependent, used conservative estimates from community sources
 - MoE multi-GPU overhead is under-documented (15-20% estimate is educated guess, needs validation)
@@ -559,6 +566,7 @@ export const useUIStore = create<UIState>()(
 **Valid until:** 60 days (slower-moving domain - multi-GPU patterns stable since Megatron-LM 2019, incremental improvements)
 
 **Next steps for validation:**
+
 1. Profile vLLM with Llama 3 70B on 2×H100 (TP=2) to measure actual replication overhead
 2. Compare calculator estimates against vLLM `--tensor-parallel-size` memory usage
 3. Validate NCCL buffer overhead with `nvidia-smi` monitoring during multi-GPU inference

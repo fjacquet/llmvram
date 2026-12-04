@@ -42,6 +42,7 @@ Framework presets auto-configure optimizations: DeepSpeed for multi-GPU training
 | Unsloth            | Standard Transformers              | 70% more VRAM, no specialized optimizations                  |
 
 **Installation:**
+
 ```bash
 # Core dependencies (already in project)
 npm install decimal.js zod zustand
@@ -81,6 +82,7 @@ src/
 **When to use:** User selects framework from dropdown, preset auto-configures UI fields.
 
 **Example:**
+
 ```typescript
 // src/types/frameworks.ts
 export type FrameworkPreset =
@@ -173,6 +175,7 @@ export const FRAMEWORK_PRESETS: Record<FrameworkPreset, FrameworkPresetConfig> =
 **When to use:** Multi-GPU training mode with ZeRO stage selection.
 
 **Example:**
+
 ```typescript
 // src/engines/deepspeed.ts
 import Decimal from 'decimal.js'
@@ -262,6 +265,7 @@ export function calculateZeROMemoryPerGPU(
 **When to use:** Training mode with CPU offload enabled.
 
 **Example:**
+
 ```typescript
 // src/engines/deepspeed.ts
 
@@ -330,11 +334,13 @@ export function calculateCPUOffloadMemory(
 **What goes wrong:** Calculator divides total memory by number of GPUs uniformly for all ZeRO stages (Stage 1 = total/4, Stage 2 = total/4, Stage 3 = total/4 on 4 GPUs). Reality: ZeRO stages have specific partitioning schemes with 2x/4x/8x total memory reduction.
 
 **Why it happens:**
+
 - Assuming "4 GPUs = divide by 4" logic applies to all stages
 - Not understanding what each stage partitions (optimizer only vs optimizer+gradients vs optimizer+gradients+parameters)
 - Missing communication overhead differences
 
 **How to avoid:**
+
 ```
 ZeRO stage memory profiles (4 GPUs, 70B model, mixed precision):
 
@@ -360,6 +366,7 @@ Key insight: NOT "320GB / 4 = 80GB per GPU" for all stages!
 ```
 
 **Warning signs:**
+
 - ZeRO-1/2/3 all show identical per-GPU memory
 - Memory per GPU = total / N regardless of stage
 - Missing explanation of what each stage partitions
@@ -369,11 +376,13 @@ Key insight: NOT "320GB / 4 = 80GB per GPU" for all stages!
 **What goes wrong:** Calculator allows selecting vLLM or TGI as framework preset in training mode. Reality: Both are inference-only frameworks—PagedAttention and text generation serving are not training techniques.
 
 **Why it happens:**
+
 - Framework name overlap (both are "LLM frameworks")
 - Not distinguishing inference serving vs training
 - Blog posts mentioning "vLLM optimizations" without specifying inference-only
 
 **How to avoid:**
+
 ```typescript
 // Framework preset validation
 function validateFrameworkPreset(preset: FrameworkPreset, mode: 'inference' | 'training'): void {
@@ -389,6 +398,7 @@ function validateFrameworkPreset(preset: FrameworkPreset, mode: 'inference' | 't
 ```
 
 **Warning signs:**
+
 - vLLM/TGI presets available in training mode dropdown
 - No mode distinction in framework preset UI
 - Missing explanation that vLLM/TGI are for inference
@@ -398,11 +408,13 @@ function validateFrameworkPreset(preset: FrameworkPreset, mode: 'inference' | 't
 **What goes wrong:** Calculator shows CPU offload checkbox that reduces GPU memory with no downsides shown. Reality: CPU offload has 15-30% throughput cost, requires sufficient CPU RAM (not unlimited), and adds system complexity.
 
 **Why it happens:**
+
 - Focusing on GPU memory reduction benefit only
 - Not understanding PCIe transfer latency
 - Assuming CPU RAM is "free" and unlimited
 
 **How to avoid:**
+
 ```
 CPU offload memory requirements:
 
@@ -419,6 +431,7 @@ Warning: Offloading to CPU with insufficient RAM causes OOM or swap thrashing
 ```
 
 **Warning signs:**
+
 - CPU offload checkbox with no CPU RAM requirement shown
 - No throughput cost warning
 - Missing "requires high-memory system" disclaimer
@@ -428,11 +441,13 @@ Warning: Offloading to CPU with insufficient RAM causes OOM or swap thrashing
 **What goes wrong:** Calculator shows QLoRA as "4-bit fine-tuning" with single precision value. Reality: QLoRA uses three distinct precisions simultaneously (NF4 base + FP16 adapters + FP32 optimizer), and this architecture is NOT configurable.
 
 **Why it happens:**
+
 - Thinking QLoRA is "just 4-bit LoRA"
 - Not understanding the three-precision design
 - Missing that optimizer states are always FP32 (even for 4-bit base)
 
 **How to avoid:**
+
 ```
 QLoRA memory breakdown (display format):
 
@@ -455,6 +470,7 @@ Total: ~10 GB (vs 90 GB full fine-tuning, 20 GB LoRA)
 ```
 
 **Warning signs:**
+
 - QLoRA shown as single precision value
 - Missing three-precision breakdown
 - User can change QLoRA base precision (should be locked to NF4)
@@ -571,6 +587,7 @@ function OptimizerSelect() {
 | Inference and training use same frameworks | Specialized inference (vLLM/TGI) vs training (DeepSpeed/Unsloth) | 2023-2024    | 10x inference throughput, 70% training memory reduction |
 
 **Deprecated/outdated:**
+
 - **Simple data parallelism for large models:** ZeRO stages are now standard for >7B models
 - **32-bit optimizer-only workflows:** 8-bit optimizers widely adopted with no downsides
 - **Manual memory optimization tuning:** Framework presets encode best practices automatically
@@ -616,6 +633,7 @@ function OptimizerSelect() {
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - DeepSpeed and bitsandbytes are industry standards with official documentation
 - Architecture: HIGH - DeepSpeed ZeRO formulas verified from official docs, existing codebase patterns established
 - Pitfalls: HIGH - Pitfall #6 already documented in PITFALLS.md with sources, ZeRO stage confusion is well-known

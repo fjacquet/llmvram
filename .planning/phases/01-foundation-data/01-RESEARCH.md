@@ -51,6 +51,7 @@ Research confirms that LLM memory requirements follow well-defined formulas: Mod
 | Biome      | ESLint + Prettier      | Biome is faster, single tool, raidy already configured                          |
 
 **Installation:**
+
 ```bash
 npm install react react-dom zustand recharts zod decimal.js
 npm install -D typescript vite @vitejs/plugin-react @tailwindcss/vite tailwindcss @biomejs/biome vitest jsdom @testing-library/react @testing-library/jest-dom @vitest/coverage-v8 @types/react @types/react-dom @types/node
@@ -77,6 +78,7 @@ src/
 **What:** Use Zod to define schemas for model and GPU data, validate on load
 **When to use:** All data imports from JSON, URL params, user input
 **Example:**
+
 ```typescript
 // Source: raidy's utils/schemas.ts pattern
 import { z } from 'zod'
@@ -119,6 +121,7 @@ export type Model = z.infer<typeof ModelSchema>
 **What:** Use Decimal.js for all VRAM and memory calculations to avoid floating-point errors
 **When to use:** Any calculation involving memory sizes, bandwidth, TFLOPS
 **Example:**
+
 ```typescript
 // Source: Decimal.js Context7 docs
 import Decimal from 'decimal.js'
@@ -160,6 +163,7 @@ export function calculateKVCacheGB(
 **What:** Single global store for user configuration, calculated results
 **When to use:** App-wide state (selected model, GPU, calculation params, results)
 **Example:**
+
 ```typescript
 // Source: raidy's store pattern
 import { create } from 'zustand'
@@ -227,6 +231,7 @@ export const useConfigStore = create<ConfigState>()(
 **What:** Separate calculation logic into engine modules, testable in isolation
 **When to use:** VRAM calculation, KV cache, inference throughput estimation
 **Example:**
+
 ```typescript
 // src/engines/vramEngine.ts
 import Decimal from 'decimal.js'
@@ -465,6 +470,7 @@ describe('VRAM Engine', () => {
 | MHA (Multi-Head Attention) | GQA (Grouped Query Attention) | 2023           | KV heads < attention heads, lower memory footprint                 |
 
 **Deprecated/outdated:**
+
 - **big.js/bignumber.js over Decimal.js:** All three are by same author (mikemcl), but Decimal.js has the most complete API and best docs (167 snippets in Context7)
 - **Manual localStorage:** Use zustand/persist middleware
 - **CRA (Create React App):** Dead project, Vite is the standard
@@ -507,32 +513,39 @@ Research from HuggingFace transformers documentation and model configs:
 ### Architecture-Specific Fields
 
 **LLaMA 2/3 (and variants):**
+
 - `num_key_value_heads`: KV heads for GQA (e.g., 8 for LLaMA-2-7B)
 - `rope_theta`: RoPE base frequency (not needed for VRAM)
 - `max_position_embeddings`: Max sequence length
 
 **Mistral:**
+
 - `num_key_value_heads`: KV heads for GQA
 - `sliding_window`: Sliding window attention size (not needed for VRAM)
 
 **Mixtral (MoE):**
+
 - `num_local_experts`: Total number of experts (e.g., 8)
 - `num_experts_per_tok`: Active experts per token (e.g., 2)
 - `num_key_value_heads`: KV heads for GQA
 
 **Qwen:**
+
 - `num_key_value_heads`: KV heads for GQA (Qwen 2+)
 - `kv_channels`: Alternative to num_key_value_heads in Qwen 1
 
 **Phi:**
+
 - `num_key_value_heads`: KV heads for GQA (Phi-2+)
 - `partial_rotary_factor`: Partial RoPE (not needed for VRAM)
 
 **DeepSeek:**
+
 - `num_key_value_heads`: KV heads for GQA
 - May have MoE variants with expert fields
 
 **Gemma:**
+
 - `num_key_value_heads`: KV heads for GQA
 - `head_dim`: Explicit head dimension (usually hidden_size / num_attention_heads)
 
@@ -727,6 +740,7 @@ Reason: All experts must be in VRAM for fast switching, even though only subset 
 ## Metadata
 
 **Confidence breakdown:**
+
 - Standard stack: HIGH - Exact versions from raidy, proven in production
 - Architecture patterns: HIGH - Zod/Decimal.js from official docs, Zustand from raidy
 - VRAM formulas: MEDIUM-HIGH - Multiple sources agree, but quantization overhead needs validation

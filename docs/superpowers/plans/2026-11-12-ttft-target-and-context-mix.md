@@ -7,6 +7,7 @@ under a burst of concurrent prompts, and an optional TTFT target that Inference 
 Sizing sizes to.
 
 **Architecture:**
+
 - The mix enters the engine at two points:
   - `calculateInferenceVRAM` weights every context-dependent KV term by the mix.
   - `estimatePerformance` weights the decode KV read by the mix.
@@ -74,12 +75,14 @@ Sizing sizes to.
 ### Task 1: Context mix module
 
 **Files:**
+
 - Create: `src/engines/context-mix.ts`
 - Create: `src/engines/context-mix.test.ts`
 - Modify: `src/engines/types.ts` (export the types)
 - Modify: `src/engines/index.ts` (re-export)
 
 **Interfaces:**
+
 - Produces:
   - `interface ContextClass { tokens: number; share: number }`
   - `type ContextMix = ContextClass[]`
@@ -102,7 +105,7 @@ Sizing sizes to.
   - `mixWeighted(defaultMix(8192), t => new Decimal(t))` equals 8192.
   - `isDefaultMix(defaultMix(8192), 8192)` is true.
 - [ ] **Step 2:** Run `npx vitest run src/engines/context-mix.test.ts`. Expect FAIL: module not
-  found.
+      found.
 - [ ] **Step 3:** Implement the functions as pure functions, with no store or React import.
 - [ ] **Step 4:** Run the tests. Expect PASS.
 - [ ] **Step 5:** Commit `feat(engine): context mix module`.
@@ -110,6 +113,7 @@ Sizing sizes to.
 ### Task 2: Memory and decode follow the mix
 
 **Files:**
+
 - Modify: `src/engines/inference.ts`: `calculateInferenceVRAM` gains `contextMix?: ContextMix`.
 - Modify: `src/engines/performance.ts`: `PerformanceParams` gains `contextMix?: ContextMix`,
   used for the decode KV read only.
@@ -118,6 +122,7 @@ Sizing sizes to.
 - Test: `src/engines/inference.test.ts`, `src/engines/performance.test.ts`.
 
 **Interfaces:**
+
 - Consumes: Task 1, `mixWeighted` and `largestContext`.
 - Produces: `calculateInferenceVRAM({ ..., contextMix })`.
   - `kvCache` equals `mixWeighted(mix, t => calculateKVCacheVRAM({ model, sequenceLength: t, batchSize: users, kvPrecision }))`.
@@ -145,14 +150,15 @@ Sizing sizes to.
     KV share (not the 262144 KV).
 - [ ] **Step 2:** Run them. Expect FAIL.
 - [ ] **Step 3:** Implement. Thread `contextMix` through `calculateMultiGPUVRAM` /
-  `calculateMultiNodeVRAM` callers only if they recompute KV. They reuse the single-GPU
-  breakdown, so most need nothing.
+      `calculateMultiNodeVRAM` callers only if they recompute KV. They reuse the single-GPU
+      breakdown, so most need nothing.
 - [ ] **Step 4:** Run `npx vitest run`. Expect all pass; the existing suite is untouched.
 - [ ] **Step 5:** Commit `feat(engine): KV memory and decode follow the context mix`.
 
 ### Task 3: TTFT under a burst
 
 **Files:**
+
 - Create: `src/engines/ttft.ts`
 - Create: `src/engines/ttft.test.ts`
 - Modify: `src/engines/concurrency.ts`. Delete `perUserTimeToFirstToken`: its waves model let B
@@ -160,6 +166,7 @@ Sizing sizes to.
   `PerformanceSection`, moves to `burstTTFT` in Task 6.
 
 **Interfaces:**
+
 - Consumes: Task 1; `estimatePerformance` (Task 2).
 - Produces:
   - `interface ClassPrefill { tokens: number; share: number; expectedTTFT: Decimal; ceilingTTFT: Decimal }`
@@ -194,15 +201,16 @@ Sizing sizes to.
     `it.todo` naming why.
 - [ ] **Step 2:** Run them. Expect FAIL.
 - [ ] **Step 3:** Implement. Delete `perUserTimeToFirstToken` and its tests. Keep
-  `perUserTokensPerSecond`.
+      `perUserTokensPerSecond`.
 - [ ] **Step 4:** Run `npx vitest run src/engines`. Expect PASS. `PerformanceSection` fails
-  `tsc` until Task 6, so this task leaves a temporary local `// TODO(task 6)` call to `burstTTFT`
-  there that keeps the build green: one `classPrefills` plus one `burstTTFT` call.
+      `tsc` until Task 6, so this task leaves a temporary local `// TODO(task 6)` call to `burstTTFT`
+      there that keeps the build green: one `classPrefills` plus one `burstTTFT` call.
 - [ ] **Step 5:** Commit `feat(engine): TTFT under a burst of concurrent prompts`.
 
 ### Task 4: Sizing solver with the target
 
 **Files:**
+
 - Modify: `src/engines/types.ts`:
   - `SizingInput` gains `contextMix: ContextMix` and `ttftTargetSeconds: number | null`.
   - `ReplicaCandidate` gains `burstCap: number | null`, `ttft: BurstTTFT`,
@@ -212,6 +220,7 @@ Sizing sizes to.
 - Test: `src/engines/sizing.test.ts`.
 
 **Interfaces:**
+
 - Consumes: Tasks 1-3.
 - Produces:
   - The solver formulation from the spec:
@@ -237,13 +246,14 @@ Sizing sizes to.
     open sessions.
 - [ ] **Step 2:** Run them. Expect FAIL.
 - [ ] **Step 3:** Implement. Compute the class prefills once per candidate, on its multi-GPU
-  layout at batch 1.
+      layout at batch 1.
 - [ ] **Step 4:** Run `npx vitest run src/engines`. Expect PASS.
 - [ ] **Step 5:** Commit `feat(sizing): size to a TTFT target with the context mix`.
 
 ### Task 5: Store, rules, URL and worker
 
 **Files:**
+
 - Modify: `src/engines/config-rules.ts`: `RuleConfig` gains `contextMix: ContextMix` and
   `ttftTargetSeconds: number | null`. Default `defaultMix(4096)` and `null`.
 - Modify: `src/store/uiStore.ts`: setters `setContextMix` and `setTTFTTarget`, through
@@ -258,6 +268,7 @@ Sizing sizes to.
 - Test: `config-rules.test.ts`, `urlSerializer.test.ts`, `uiStore.test.ts`.
 
 **Interfaces:**
+
 - **New rules** in `RULES`, with explicit mode lists:
   - **R16 mix** (inference, sizing): normalizes the mix (`normalizeMix`) and sets
     `sequenceLength = largestContext(mix)`. Moving the sequence slider with a one-class mix
@@ -284,6 +295,7 @@ Sizing sizes to.
 ### Task 6: Inference UI
 
 **Files:**
+
 - Create: `src/components/inputs/ContextMixEditor.tsx` and its test.
 - Create: `src/components/inputs/TTFTTargetInput.tsx` and its test.
 - Modify: `src/components/layout/InputPanel.tsx`: the mix editor sits under Sequence Length, the
@@ -294,6 +306,7 @@ Sizing sizes to.
 - Modify: `src/components/outputs/Recommendations.tsx`.
 
 **Interfaces:**
+
 - Consumes: Tasks 3 and 5.
 - **Mix editor:**
   - It shows the classes as rows (preset chips plus a tokens field plus a share %).
@@ -324,13 +337,14 @@ Sizing sizes to.
   - Mixed context where the largest class alone does not fit gives "does not fit" naming it.
 - [ ] **Step 2:** Run them. Expect FAIL.
 - [ ] **Step 3:** Implement with existing input styling and dark mode, using `allowedOptions`
-  values.
+      values.
 - [ ] **Step 4:** Run `npx vitest run` and `npx tsc -b --force`. Expect PASS.
 - [ ] **Step 5:** Commit `feat(ui): context mix editor, TTFT target and burst TTFT in Inference`.
 
 ### Task 7: Sizing results and exports
 
 **Files:**
+
 - Modify: `src/components/outputs/SizingResults.tsx`.
 - Modify: `src/utils/exportPdf.ts` (`assumptionRows`).
 - Modify: `src/utils/exportPptx.ts`.
@@ -338,6 +352,7 @@ Sizing sizes to.
 - Tests alongside.
 
 **Interfaces:**
+
 - Consumes: Task 4's result fields and Task 5's snapshot.
 - **Sizing card:**
   - It shows "Sized by {memory | TTFT target}", the TTFT line from Task 6 (one shared
@@ -360,12 +375,14 @@ Sizing sizes to.
 ### Task 8: Docs
 
 **Files:**
+
 - Create: `docs/adr/0012-ttft-target-and-context-mix.md`, with a row in `docs/adr/README.md`.
 - Modify: `CHANGELOG.md` (Unreleased: Added; Changed: the per-user TTFT is now the burst queue),
   `README.md` ("How to read the figures": the mix and the worst-case TTFT), `GuidePage.tsx`,
   and `CLAUDE.md` (one Key Patterns bullet).
 
 **Interfaces:**
+
 - **ADR 0012** records:
   - the user's decisions;
   - why the burst is a worst case and not "expected";
@@ -375,5 +392,5 @@ Sizing sizes to.
 
 - [ ] **Step 1:** Write the docs. Every count and figure must match the code.
 - [ ] **Step 2:** Run `./node_modules/.bin/biome check .` (read the full output) and
-  `npx vitest run`.
+      `npx vitest run`.
 - [ ] **Step 3:** Commit `docs: ADR 0012 TTFT target and context mix`.

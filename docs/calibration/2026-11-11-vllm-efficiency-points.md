@@ -33,6 +33,7 @@ The bands total 512 points. An earlier table counted 203 / 188 / 103; it was rec
 **Ratios above 1.** An individual ratio may exceed 1. That only means the run beat the engine's
 ceiling, which assumes 0.45 MFU. Only the published constant must lie in (0, 1]. Four accepted
 rows exceed 1 with the factor used, and they are kept:
+
 - B200 NVFP4 TP1: 1.352;
 - H200 FP8 TP1: 1.137;
 - H200 FP8 TP2: 1.134;
@@ -44,6 +45,7 @@ Rejecting them would bias the median down.
 **Deviation from the ruled queueing correction.** The ruled correction assumes all c prompts
 arrive together, with factor (c + 1) / 2. It was dropped because it is physically impossible on
 this harness, not because its ratios exceed 1:
+
 - **Over 100% of peak.** It implies more than 100% of the dense peak on 4 of 62 rows (ratio x
   0.45 > 1). The worst is 2.94 x 0.45 = 132% (B200 NVFP4 TP1). On H200 FP8 TP1 at 8k it gives
   2.47 x 0.45 = 111%.

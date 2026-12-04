@@ -5,6 +5,7 @@
 **Goal:** a third mode, "Sizing". The user gives a model, a context and the number of simultaneous users. The tool answers "N racks" or "N servers" of the chosen GPU, using vLLM-valid replicas and calibrated expected speed.
 
 **Architecture:**
+
 - One new pure module `src/engines/sizing.ts`. It composes the existing engine functions (`calculateInferenceVRAM`, `calculateMultiNodeVRAM`, `estimatePerformance`, `maxConcurrentSessions`, `validTPDegrees`, `fitsInference`) over a small grid of candidate replicas and picks the fewest units.
 - `ConfigMode` gains `'sizing'`.
 - The calculation worker gets a `CALCULATE_SIZING` message.
@@ -49,6 +50,7 @@ There are three gates first: the FP8 MLA KV layout, load-band decode efficiency,
 **Files:** `src/engines/kv-cache.ts`, `src/engines/kv-cache.test.ts`, and the pins that move in `src/engines/*.test.ts` and `src/components/**/*.test.tsx`.
 
 **Interfaces:**
+
 - Produces: `MLA_FP8_KV_BYTES_PER_ELEMENT_FACTOR`, or an equivalent single source, so that at FP8 KV on a `use_mla` model each layer charges 656 B per token instead of 576. Every consumer of KV bytes (memory, decode reads, sessions) goes through it.
 
 - [ ] **Step 1: Confirm the layout in vLLM source.**
@@ -66,6 +68,7 @@ There are three gates first: the FP8 MLA KV layout, load-band decode efficiency,
 **Files:** `src/engines/constants.ts`, `src/engines/performance.ts`, `src/engines/types.ts` (JSDoc), `src/engines/performance.test.ts`, plus moved pins.
 
 **Interfaces:**
+
 - Produces: `decodeEfficiency(batchSize: number): Decimal` in `constants.ts`. It returns 0.47 for batch ≤ 32, 0.425 for 33–128 and 0.25 above 128.
 - Produces: `DECODE_EFFICIENCY_BANDS`, an exported readonly array `{ maxBatch: number, efficiency: number, n: number, provisional?: true }`. The UI info tip and the docs read it.
 - Consumes: the batch that `estimatePerformance` already receives (`params.batchSize`).
@@ -95,10 +98,12 @@ There are three gates first: the FP8 MLA KV layout, load-band decode efficiency,
 ### Task 4: The pure solver `src/engines/sizing.ts`
 
 **Files:**
+
 - Create: `src/engines/sizing.ts` and `src/engines/sizing.test.ts`.
 - Modify: `src/engines/index.ts` (export) and `src/engines/types.ts` (result types).
 
 **Interfaces (produces; Tasks 5-7 consume these exact names):**
+
 ```ts
 export type SizingUnit = 'server' | 'rack'
 export interface SizingInput {
@@ -181,6 +186,7 @@ export function sizeDeployment(input: SizingInput): SizingResult
 **Files:** `src/engines/sizing.ts`, `src/engines/sizing.test.ts`, `src/engines/types.ts`.
 
 **Interfaces:**
+
 - `SizingInput` gains `kvTier: KVTierSettings`.
 - `ReplicaCandidate` gains `hotSessions: number`, `decodeBatch: number`, `tierUsed: KVTierType | null`, `tierOverloaded: boolean` and `resumeSeconds: number | null`.
 - `sessionsPerReplica` becomes the open sessions.
@@ -200,6 +206,7 @@ export function sizeDeployment(input: SizingInput): SizingResult
 ### Task 5: The `'sizing'` mode in config rules, store and URL
 
 **Files:**
+
 - `src/engines/config-rules.ts` and its test.
 - `src/store/uiStore.ts`.
 - `src/store/urlSerializer.ts` and its test.
@@ -207,6 +214,7 @@ export function sizeDeployment(input: SizingInput): SizingResult
 - `src/hooks/useAllowedOptions.ts`, if it filters GPUs.
 
 **Interfaces:**
+
 - `ConfigMode = 'inference' | 'training' | 'sizing'`.
 - `allowedOptions(...)` gains `gpuIds: (gpu: GPU) => boolean`, or an equivalent `gpuAllowed(mode, gpu)` predicate exported from `config-rules.ts`. Rack GPUs are allowed only in `'sizing'`.
 - URL `m` accepts `'sizing'`.
@@ -232,6 +240,7 @@ export function sizeDeployment(input: SizingInput): SizingResult
 ### Task 6: Worker message, hook and the Sizing results card
 
 **Files:**
+
 - `src/workers/calculation.worker.ts` and its test.
 - Create `src/hooks/useSizingCalculation.ts`.
 - Create `src/components/outputs/SizingResults.tsx` and its test.
@@ -239,6 +248,7 @@ export function sizeDeployment(input: SizingInput): SizingResult
 - `src/components/guide/GuidePage.tsx`.
 
 **Interfaces:**
+
 - Consumes `sizeDeployment` and `SizingResult` (Task 4), plus the mode (Task 5).
 - Worker: `{ type: 'CALCULATE_SIZING', payload }` returns `{ type: 'SIZING_RESULT', result: SerializedSizingResult }`. Decimals are serialized as strings and reconstructed in the hook, following `reconstructPerformanceEstimate`.
 - `useSizingCalculation(): { result: SizingResult | null; isCalculating: boolean; error: string | null }`.
@@ -261,6 +271,7 @@ export function sizeDeployment(input: SizingInput): SizingResult
 ### Task 7: Comparison and exports for sizing
 
 **Files:**
+
 - `src/store/comparisonStore.ts`.
 - `src/components/comparison/ComparisonColumn.tsx`.
 - `src/components/layout/ResultsPanel.tsx` (Save to Compare).
@@ -279,6 +290,7 @@ export function sizeDeployment(input: SizingInput): SizingResult
 ### Task 8: Docs
 
 **Files:**
+
 - Create `docs/adr/0010-sizing-mode.md` and add its row to `docs/adr/README.md`.
 - Modify `CHANGELOG.md` (`## [Unreleased]`), `README.md`, `CLAUDE.md` (Key Patterns) and `ARCHITECTURE.md`.
 - Modify `docs/calibration/2026-11-11-vllm-efficiency-points.md`: add the band table.

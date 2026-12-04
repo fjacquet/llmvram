@@ -9,6 +9,7 @@ flagship LLMs and retire clearly-obsolete entries. No engine changes.
 
 The curated list in `src/data/models.json` is a full generation behind the July-2026
 open-weight landscape. This refresh:
+
 1. Adds the current-gen flagships (Gemma 4, Qwen3.6, DeepSeek V4, GLM 5.2, Kimi K2
    Thinking / Kimi Linear, Mistral Medium 3.5, MiniMax M3).
 2. Retires clearly-obsolete entries (2023–early-2024 models) while keeping recent

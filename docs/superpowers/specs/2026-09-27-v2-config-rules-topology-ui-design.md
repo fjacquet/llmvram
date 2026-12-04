@@ -153,6 +153,7 @@ adjusted". Soft warnings render inline where they exist today.
 ## Section 3: GPU data (edited in `scripts/fetch-gpus.ts`, regenerated)
 
 Schema (`GPUSchema`, custom-GPU factory, URL custom-GPU schema):
+
 - `unified_memory?: boolean` (true for all apple-silicon entries and nvidia-gb10).
 - `nvlink_bridge?: { type: InterconnectType; size: number }`.
 - New `INTERCONNECT_SPECS['nvlink-3']` (600 GB/s).
@@ -253,6 +254,7 @@ Replaces the unsourced efficiency heuristic in `src/engines/fabric.ts`
 - New fabric preset `ethernet-200g` (portGBps 25).
 
 Impact (research pass, 8k context; TTFT s before -> after):
+
 - 2x GB10 70B B1 100G 195 -> 13.3; 4x GB10 70B B32 100G 71 -> 3.7;
   4x GB10 405B B32 100G 395 -> 20.
 - HGX H100x8 70B B32: 2 nodes 100G 0.47 -> 0.20; 4 nodes 100G 0.25 -> 0.11.
@@ -305,6 +307,7 @@ multimodalflow DGX Spark dual-node NCCL RDMA; arXiv 2511.15076.
 ## Section 5: User guide
 
 `src/components/guide/GuidePage.tsx`:
+
 - New "What's new in 2.0" section: layout, rules, data corrections per card,
   what changes for existing links.
 - New "Why a setting changed": every hard rule in plain words, the notice,

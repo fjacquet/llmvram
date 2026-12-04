@@ -35,6 +35,8 @@ import {
 // layer mixes, and explicit head_dim are not derivable from top-level config
 // fields) — this script never writes it.
 const MODEL_IDS = [
+  // Inkling 2 (Thinking Machines)
+  'thinkingmachines/Inkling-2-Mini',
   // Gemma 4 (Google)
   'google/gemma-4-31B-it',
   'google/gemma-4-12B-it',

@@ -181,6 +181,13 @@ const ModelFields = z.object({
   // set the full count; windowed layers (kv_sliding_window) set theirs. head_dim sets the Q/K
   // width num_attention_heads x head_dim; absent: hidden_size.
   num_full_attention_layers: z.number().int().positive().optional(),
+  // Looped models (Inkling 2): `core_layers` consecutive layers run `passes` times per token, each
+  // pass on its own KV cache. Speed only: a step visits num_hidden_layers + core_layers x (passes - 1)
+  // layers (weights read, FLOPs, launch floor, per-layer communication). The layer mix and the KV
+  // elements are counted per visit; num_hidden_layers stays the checkpoint's own count.
+  loop: z
+    .object({ core_layers: z.number().int().positive(), passes: z.number().int().min(2) })
+    .optional(),
   num_sliding_attention_layers: z.number().int().positive().optional(),
   head_dim: z.number().int().positive().optional(),
   // Llama 4: the windowed layers are chunked (attention_chunk_size = kv_sliding_window): a query

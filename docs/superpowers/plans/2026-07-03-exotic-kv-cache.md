@@ -23,11 +23,13 @@
 ### Task 1: Schema field + engine override branch (TDD)
 
 **Files:**
+
 - Modify: `src/utils/schemas.ts:63-66` (add field after `num_kv_heads`)
 - Modify: `src/engines/kv-cache.ts:41-70` (add override branch + docstring note)
 - Test: `src/engines/kv-cache.test.ts` (add fixture + 3 tests)
 
 **Interfaces:**
+
 - Consumes: existing `calculateKVCacheVRAM(params: {model, sequenceLength, batchSize, kvPrecision}): Decimal`, `KV_PRECISION_BYTES` (fp16=2.0, fp8=1.0, int8=1.0, int4=0.5), `BYTES_PER_GB` (1024³).
 - Produces: `Model` type now has optional `kv_cache_elements_per_token?: number` (Zod-inferred — Task 2's data and tests rely on this exact field name).
 
@@ -161,10 +163,12 @@ git commit -m "feat(engine): kv_cache_elements_per_token override for exotic att
 ### Task 2: Set verified values on 16 models + fix Nemotron Ultra layer count (TDD)
 
 **Files:**
+
 - Modify: `src/data/models.json` (16 entries gain the field; 1 entry's `num_hidden_layers` corrected)
 - Test: `src/utils/models.test.ts` (add invariant test)
 
 **Interfaces:**
+
 - Consumes: `kv_cache_elements_per_token` field from Task 1 (schema accepts it; `validateModels` in the existing test enforces it).
 - Produces: final data consumed by the app; no later task depends on specifics.
 
@@ -319,10 +323,12 @@ git commit -m "feat(data): exact KV-cache elements for 16 exotic-attention model
 ### Task 3: Fetch-script comment + CHANGELOG
 
 **Files:**
+
 - Modify: `scripts/fetch-models.ts:4-8` (extend the NOTE comment)
 - Modify: `CHANGELOG.md` (add to `## [Unreleased]`)
 
 **Interfaces:**
+
 - Consumes: nothing.
 - Produces: nothing consumed later.
 

@@ -5,6 +5,7 @@
 **Goal:** Every speed figure shows an _expected_ value (calibrated on published vLLM runs) with the _theoretical ceiling_ beside it. "Fits" uses vLLM's 90% memory limit. Sparse-attention models are priced as vLLM runs them. Two KV errors are fixed and Mistral Large 4 is added.
 
 **Architecture:**
+
 - Today's engine numbers become the _ceiling_, unchanged.
 - `estimatePerformance` adds an `expected` block: ceiling × `DECODE_EFFICIENCY` for tok/s, ceiling ÷ `PREFILL_EFFICIENCY` for times.
 - Sparse attention is two new optional model fields that bound attention reads and FLOPs to `topk` tokens and add the indexer cache.
@@ -47,10 +48,12 @@
 ### Task 1: KV fixes for Mistral Large 3 and Nemotron Ultra (P5)
 
 **Files:**
+
 - Modify: `src/data/models.json` (2 entries)
 - Test: `src/utils/models.test.ts` (the `kv_cache_elements_per_token` block ~line 167 and its verified-model list ~line 224)
 
 **Interfaces:**
+
 - Produces: `mistralai-mistral-large-3-675b.kv_cache_elements_per_token = 35136` and `nvidia-llama-3.1-nemotron-ultra-253b.kv_cache_elements_per_token = 131072`.
 
 - [ ] **Step 1: Write the failing tests.** Add both ids to the verified list with value and two sources each:
@@ -64,10 +67,12 @@
 ### Task 2: One inference fit rule at vLLM's 90% (P4)
 
 **Files:**
+
 - Modify: `src/engines/concurrency.ts`, `src/components/layout/ResultsPanel.tsx:~225-245`, `src/components/outputs/FitIndicator.tsx`, `src/components/comparison/ComparisonColumn.tsx:~118`
 - Test: `src/engines/concurrency.test.ts`, `src/components/outputs/FitIndicator.test.tsx` (create if absent), the existing `ResultsPanel` tests
 
 **Interfaces:**
+
 - Produces:
   - `export function fitsInference(totalGB: number, vramGB: number): boolean` in `concurrency.ts` (`totalGB <= vramGB * GPU_MEMORY_UTILIZATION`).
   - `FitIndicator` gets an optional prop `limitPercent?: number`, default 100.
@@ -88,10 +93,12 @@
 ### Task 3: Sparse attention in the engine (P6, engine only)
 
 **Files:**
+
 - Modify: `src/utils/schemas.ts` (ModelSchema), `src/engines/kv-cache.ts`, `src/engines/performance.ts:~252` (decode attention term) and `:~356` (prefill attention FLOPs), plus the decode KV-bytes read (step 1 of `estimatePerformance`)
 - Test: `src/engines/kv-cache.test.ts`, `src/engines/performance.test.ts`
 
 **Interfaces:**
+
 - Produces:
   - `Model.sparse_attention_topk?: number` (int, positive).
   - `Model.sparse_indexer_bytes_per_token?: number` (int, positive; summed over the layers that own an indexer). Zod refine: the two are set together.
@@ -99,6 +106,7 @@
   - `export function attendedTokens(model: Model, contextTokens: number): number`: `min(context, topk)`, or `context` without sparse fields.
 
 **Engine rules (spec P6):**
+
 - **Decode KV read per sequence:** the main KV at `attendedTokens(context)` tokens, plus the full indexer cache (`sparse_indexer_bytes_per_token × context`).
 - **Decode attention FLOPs per token:** `4 × layers × attendedTokens(context) × hidden`, plus indexer scoring. Indexer scoring is `2 × context × indexer_heads × indexer_head_dim` per indexer layer, and it needs two more optional fields: `sparse_indexer_heads` and `sparse_indexer_layers`. Before coding, check vLLM's DSA indexer (Context7 `/websites/vllm_ai_en_stable`, or GitHub) for whether it scores the full context. Add the two fields only if it does; otherwise leave indexer FLOPs out and say so in a comment. Task 4 relies on your finding.
 - **Prefill attention FLOPs:** replace `2 × layers × T² × hidden` with `2 × layers × hidden × a × (2T − a)`, a = `attendedTokens(T)`. That is exact when T ≤ topk and affine in T beyond it. (2026-11-11, final review M1: the plan first said `2 × layers × T × attendedTokens(T) × hidden`, which under-charged beyond topk.)
@@ -117,10 +125,12 @@
 ### Task 4: Sparse values for GLM 5.2 and DeepSeek V4 Pro/Flash (P6, data)
 
 **Files:**
+
 - Modify: `src/data/models.json` (3 entries)
 - Test: `src/utils/models.test.ts` (a new sparse block, sources per value), re-pins elsewhere
 
 **Interfaces:**
+
 - Consumes: Task 3 fields.
 
 - [ ] **Step 1: Research, before code.** For each model, take `index_topk`, the indexer heads and head dim, and which layers own an indexer, from `config.json`:
@@ -139,9 +149,11 @@
 ### Task 5: Mistral Large 4 (P7)
 
 **Files:**
+
 - Modify: `scripts/fetch-models.ts` (roster), `src/data/models.json` (new entry, re-sorted), `src/utils/models.test.ts`
 
 **Interfaces:**
+
 - Produces: model id `mistralai-mistral-large-4-1t-a52b`.
 
 - [ ] **Step 1: Write the failing tests:**
@@ -162,10 +174,12 @@
 ### Task 6: Calibration ratios and expected outputs (P1, P2)
 
 **Files:**
+
 - Modify: `src/engines/constants.ts`, `src/engines/types.ts` (`PerformanceEstimate`), `src/engines/performance.ts`, `src/workers/calculation.worker.ts:~75,~263` and `src/hooks/useInferenceCalculation.ts:~77,~88` (serialise/deserialise)
 - Test: `src/engines/performance.test.ts`, the worker/hook tests if present
 
 **Interfaces:**
+
 - Produces:
   - `DECODE_EFFICIENCY: Decimal` and `PREFILL_EFFICIENCY: Decimal` (both in (0, 1]) in `constants.ts`.
   - `PerformanceEstimate.expected: { tokensPerSecond: Decimal; timeToFirstToken: Decimal; prefillSeconds: Decimal | null }`.
@@ -190,10 +204,12 @@
 ### Task 7: Show expected with the ceiling beside it (P3, P4b)
 
 **Files:**
+
 - Modify: `src/components/outputs/VerdictBlock.tsx:~30,~38`, `src/components/outputs/PerformanceSection.tsx:~38-110`, `src/store/comparisonStore.ts:~36` (add `ceilingTokensPerSecond`, `ceilingTimeToFirstToken`), `src/components/layout/ResultsPanel.tsx:~316,~649`, `src/components/comparison/ComparisonColumn.tsx:~310-315`, `src/utils/exportPptx.ts:~474-500,~579`, `src/components/guide/GuidePage.tsx` (one paragraph)
 - Test: the existing component tests for these files, plus `exportPptx` tests
 
 **Interfaces:**
+
 - Consumes: `PerformanceEstimate.expected` (Task 6).
 
 - [ ] **Step 1: Write the failing tests:**
@@ -210,6 +226,7 @@
 ### Task 8: Docs
 
 **Files:**
+
 - Create: `docs/adr/0009-calibrated-expected-speed-and-sparse-attention.md` (plus a row in `docs/adr/README.md`)
 - Modify: `CLAUDE.md` (Key Patterns: expected vs ceiling, fit at 0.9 in inference, sparse fields), `CHANGELOG.md` `## [Unreleased]`, `README.md` (model count 54 → 55, "two figures"), `ARCHITECTURE.md` (performance outputs), memory `MEMORY.md` counts line (outside the repo)
 

@@ -143,6 +143,12 @@ function decodeLayout(model: Model, multi: MultiGPUVRAMBreakdown | null | undefi
   }
 }
 
+/** Layers one token passes through: num_hidden_layers, plus the looped core's extra passes. */
+export function layerVisits(model: Model): number {
+  const { core_layers = 0, passes = 1 } = model.loop ?? {}
+  return model.num_hidden_layers + core_layers * (passes - 1)
+}
+
 /**
  * Estimate inference performance using roofline model
  *
@@ -207,6 +213,8 @@ export function estimatePerformance(params: PerformanceParams): PerformanceEstim
   //    conservative point. Sparse attention (DSA) reads the KV of only topk tokens, plus its
   //    indexer cache over the full context (calculateDecodeKVReadVRAM).
   const activeParams = calculateMoEActiveParams(model)
+  const visits = layerVisits(model)
+  const visitFactor = visits / model.num_hidden_layers
   const decodeParams = calculateMoEBatchedParams(model, batchSize)
   const weightSplit = moeWeightSplit(model, quantization)
   const touched = routedTouchedFraction(model, batchSize)
@@ -235,12 +243,13 @@ export function estimatePerformance(params: PerformanceParams): PerformanceEstim
   //    experts the batch touches; each GPU reads only its own sessions' KV.
   const layout = decodeLayout(model, multiGPUResult)
   const split = splitMoEParams(model)
-  const perGPUWeightBytes =
+  const perGPUWeightBytes = (
     layout.strategy === 'expert-parallel' && weightSplit && touched !== null
       ? weightSplit.baseGiB
           .add(weightSplit.routedGiB.mul(touched).div(layout.gpusPerStage))
           .mul(BYTES_PER_GB)
       : weightBytes.div(layout.gpusPerStage)
+  ).mul(visits / model.num_hidden_layers)
   // Linear-attention state is part of kvBytes but splits across every GPU of the
   // stage (vLLM divides its heads by tp_world_size), even where MLA KV is duplicated.
   const stateBytes = calculateLinearStateVRAM(model, batchSize).mul(BYTES_PER_GB)
@@ -290,7 +299,7 @@ export function estimatePerformance(params: PerformanceParams): PerformanceEstim
   //    multiplied by it.
   const linearRate = linearComputeRate(gpu, quantization)
   const attentionRate = attentionComputeRate(gpu)
-  const linearFLOPsPerToken = new Decimal(activeParams).mul(2e9)
+  const linearFLOPsPerToken = new Decimal(activeParams).mul(2e9).mul(visitFactor)
   const attentionFLOPsPerToken = decodeAttentionFLOPsPerToken(model, sequenceLength)
   // DSA indexer: vLLM scores every cached token each step (fp8_fp4_paged_mqa_logits over
   // seq_lens) in FP8, so it runs at the FP8 rate (16-bit without one). Its weights are
@@ -329,7 +338,7 @@ export function estimatePerformance(params: PerformanceParams): PerformanceEstim
   //    (unlike a prompt, see fabric.ts prefillPipelineFill), so at batch 1 pipeline
   //    parallelism gives no decode speedup.
   const link = INTERCONNECT_SPECS[resolveInterconnect(gpu, layout.gpusPerStage)]
-  const layersPerStage = model.num_hidden_layers / layout.stages
+  const layersPerStage = visits / layout.stages
   let commSecondsPerLayer = 0
   if (layout.strategy === 'tensor-parallel') {
     commSecondsPerLayer = ((model.allreduces_per_layer ?? 2) * link.allreduceLatencyUs) / 1e6
@@ -406,7 +415,7 @@ export function estimatePerformance(params: PerformanceParams): PerformanceEstim
   //    dividing by B leaves one prompt's FLOPs (ADR 0007). Across servers the pipeline
   //    fill (prefillScalingEfficiency) and N - 1 hops of the prompt are amortized the same way.
   const promptTokens = new Decimal(sequenceLength)
-  const linearFLOPs = new Decimal(activeParams).mul(2e9).mul(promptTokens)
+  const linearFLOPs = new Decimal(activeParams).mul(2e9).mul(visitFactor).mul(promptTokens)
   const attentionFLOPs = prefillAttentionFLOPs(model, sequenceLength)
   const indexerFLOPs = indexerScoringFLOPs(model, sequenceLength).mul(promptTokens)
 
@@ -483,7 +492,7 @@ export function estimatePerformance(params: PerformanceParams): PerformanceEstim
       // Expected ITL (batch / tok/s) never drops below the per-layer launch floor
       tokensPerSecond: Decimal.min(
         tokensPerSecond.mul(decodeEfficiency(batchSize)),
-        new Decimal(batchSize).div(model.num_hidden_layers * DECODE_LAYER_FLOOR_SECONDS),
+        new Decimal(batchSize).div(visits * DECODE_LAYER_FLOOR_SECONDS),
       ),
       timeToFirstToken: timeToFirstToken.div(PREFILL_EFFICIENCY),
       prefillSeconds: prefillSeconds?.div(PREFILL_EFFICIENCY) ?? null,

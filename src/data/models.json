@@ -1323,6 +1323,88 @@
     "full_attention_kv_heads": 4
   },
   {
+    "id": "thinkingmachines-inkling-2-mini",
+    "name": "Inkling 2 Mini",
+    "architecture": "moe",
+    "num_parameters_billion": 26.39,
+    "hidden_size": 2304,
+    "num_hidden_layers": 24,
+    "num_attention_heads": 24,
+    "num_kv_heads": 8,
+    "intermediate_size": 1152,
+    "num_experts": 128,
+    "num_experts_per_token": 8,
+    "context_length": 1048576,
+    "license": "Apache-2.0",
+    "hf_url": "https://huggingface.co/thinkingmachines/Inkling-2-Mini",
+    "active_parameters_billion": 3.4,
+    "kv_cache_elements_per_token": 16384,
+    "kv_sliding_elements_per_token": 81920,
+    "kv_sliding_window": 1024,
+    "origin_country": "US",
+    "num_full_attention_layers": 8,
+    "num_sliding_attention_layers": 40,
+    "head_dim": 128,
+    "loop": {
+      "core_layers": 12,
+      "passes": 3
+    },
+    "weight_refs": {
+      "nvfp4": {
+        "repo": "thinkingmachines/Inkling-2-Mini",
+        "gib": 18.19,
+        "high_precision": {
+          "params_b": 1.93,
+          "gib": 3.59
+        }
+      },
+      "gguf-q8_0": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 25.91
+      },
+      "gguf-q6_k": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 23
+      },
+      "gguf-q5_k_m": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 19.76
+      },
+      "gguf-q5_k_s": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 17.85
+      },
+      "gguf-q4_k_m": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 17.38
+      },
+      "gguf-q4_k_s": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 15.71
+      },
+      "gguf-q4_0": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 14.03
+      },
+      "gguf-q3_k_l": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 14.21
+      },
+      "gguf-q3_k_m": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 13.56
+      },
+      "gguf-q3_k_s": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 12.51
+      },
+      "gguf-q2_k": {
+        "repo": "bartowski/Inkling-2-Mini-GGUF",
+        "gib": 11.06
+      }
+    }
+  },
+  {
     "id": "moonshotai-kimi-k2-instruct",
     "name": "Kimi K2 Instruct",
     "architecture": "moe",
