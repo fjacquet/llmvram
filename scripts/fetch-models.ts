@@ -44,7 +44,8 @@ const MODEL_IDS = [
   'google/gemma-4-12B-it',
   'google/gemma-4-26B-A4B-it',
 
-  // Qwen3.8 / Qwen3.6 (Alibaba)
+  // Qwen4 / Qwen3.8 / Qwen3.6 (Alibaba)
+  'Qwen/Qwen4-35B-A3B',
   'Qwen/Qwen3.8-27B',
   'Qwen/Qwen3.8-2.4T-A95B',
   'Qwen/Qwen3.6-27B',

@@ -3848,5 +3848,85 @@
     "origin_country": "CN",
     "num_full_attention_layers": 16,
     "head_dim": 256
+  },
+  {
+    "id": "qwen-qwen4-35b-a3b",
+    "name": "Qwen4 35B A3B",
+    "architecture": "moe",
+    "num_parameters_billion": 56.8,
+    "hidden_size": 2048,
+    "num_hidden_layers": 40,
+    "num_attention_heads": 16,
+    "num_kv_heads": 2,
+    "intermediate_size": 512,
+    "num_experts": 256,
+    "num_experts_per_token": 8,
+    "context_length": 1048576,
+    "license": "Apache-2.0",
+    "hf_url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "active_parameters_billion": 3,
+    "kv_cache_elements_per_token": 10240,
+    "linear_state_bytes_per_session": 64536576,
+    "origin_country": "CN",
+    "num_full_attention_layers": 10,
+    "head_dim": 256,
+    "weight_refs": {
+      "bf16": {
+        "repo": "Qwen/Qwen4-35B-A3B",
+        "gib": 105.84
+      },
+      "fp8": {
+        "repo": "Qwen/Qwen4-35B-A3B-FP8",
+        "gib": 56.03,
+        "high_precision": {
+          "params_b": 3.325,
+          "gib": 6.19
+        }
+      },
+      "gguf-q8_0": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 55.88
+      },
+      "gguf-q6_k": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 49.68
+      },
+      "gguf-q5_k_m": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 40.19
+      },
+      "gguf-q5_k_s": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 38.4
+      },
+      "gguf-q4_k_m": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 34.75
+      },
+      "gguf-q4_k_s": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 33.34
+      },
+      "gguf-q4_0": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 29.96
+      },
+      "gguf-q3_k_l": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 28.44
+      },
+      "gguf-q3_k_m": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 27.67
+      },
+      "gguf-q3_k_s": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 26.65
+      },
+      "gguf-q2_k": {
+        "repo": "bartowski/Qwen4-35B-A3B-GGUF",
+        "gib": 24.52
+      }
+    }
   }
 ]

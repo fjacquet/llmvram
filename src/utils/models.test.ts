@@ -252,6 +252,10 @@ describe('Model Database Validation', () => {
       // Ergo: global_attention_every_n_layers 4 (1-indexed, vllm/models/ergo/configs.py) = 16 global of 64
       // x 8 kv x head_dim 128 x 2; HF Amazon-FMR/Ergo config.json
       'amazon-fmr-ergo': 32768,
+      // Qwen4 35B-A3B: full_attention_interval 4 = 10 full of 40 layers x 2 kv x head_dim 256 x 2 (HF text_config
+      // layer_types; vllm qwen4_exp QSA attention reads num_key_value_heads / head_dim). The QSA indexer caches
+      // (compressed keys, ratio 4) are not charged: their layout is not sourced twice (CHANGELOG)
+      'qwen-qwen4-35b-a3b': 10240,
     }
     // One assertion in both directions: every id in the map carries that value, and no
     // model outside the map carries the field at all. Names the offending model on failure.
@@ -348,6 +352,10 @@ describe('Model Database Validation', () => {
       // gated delta net: conv (2*16*128 + v_heads*128) x 3, recurrent v_heads x 128 x 128 fp32
       'qwen-qwen3.6-27b': 153944064, // 48 linear layers, 48 v-heads
       'qwen-qwen3.6-35b-a3b': 64389120, // 30 layers, 32 v-heads
+      // Qwen4 35B-A3B: same 30 GDN layers as Qwen3.6 (16 k / 32 v heads x 128, kernel 4, fp32 recurrent) plus the
+      // PLE short-conv state, vllm get_ple_mamba_state_shape: hc_count 4 x 2048 x (ple_conv_kernel 4 - 1) x ngram 3
+      // = 9 columns, bf16, one layer (ple_layer_ids [2]): 30 x 2146304 + 8192 x 9 x 2
+      'qwen-qwen4-35b-a3b': 64536576,
       'qwen-qwen3.8-27b': 153944064, // 48 layers, 48 v-heads
       'qwen-qwen3.8-2.4t-a95b': 587292672, // 69 layers, 128 v-heads
       // 2026-11-11: recurrent state re-pinned to fp32 (vLLM kda_state_dtype auto; model classes never override).
