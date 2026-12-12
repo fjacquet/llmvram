@@ -249,6 +249,9 @@ describe('Model Database Validation', () => {
       // inkling2_loop cache_offset = num_hidden_layers + (loop_idx - 1) x core layers - loop_start):
       // 1 + 3 + 3 + 1 = 8 visits x 8 kv x 128 x 2
       'thinkingmachines-inkling-2-mini': 16384,
+      // Ergo: global_attention_every_n_layers 4 (1-indexed, vllm/models/ergo/configs.py) = 16 global of 64
+      // x 8 kv x head_dim 128 x 2; HF Amazon-FMR/Ergo config.json
+      'amazon-fmr-ergo': 32768,
     }
     // One assertion in both directions: every id in the map carries that value, and no
     // model outside the map carries the field at all. Names the offending model on failure.
@@ -290,6 +293,8 @@ describe('Model Database Validation', () => {
       'meta-llama-llama-4-maverick': [73728, 8192],
       // 20 local layers, window sliding_window_size 1024: 5 + 10 x 3 + 5 = 40 visits x 8 kv x 128 x 2
       'thinkingmachines-inkling-2-mini': [81920, 1024],
+      // Ergo: 48 local layers x 8 kv x 128 x 2, local_attention_window 512 (vLLM per_layer_sliding_window)
+      'amazon-fmr-ergo': [98304, 512],
     }
     const actual = Object.fromEntries(
       modelsData
@@ -652,6 +657,8 @@ const PUBLISHER_COUNTRY: Record<string, string> = {
   // Qwen is Alibaba Cloud; Alibaba Group principal executive offices 969 West Wen Yi Road, Hangzhou
   // (https://static.alibabagroup.com/reports/fy2022/ar/ebook/en/106/index.html)
   Qwen: 'CN',
+  // Amazon.com 10-K cover (SEC EDGAR): 410 Terry Avenue North, Seattle, WA; Amazon-FMR is Amazon's frontier model research org
+  'Amazon-FMR': 'US',
   // Thinking Machines Lab, San Francisco (https://builtin.com/company/thinking-machines-lab; the street address varies by directory)
   thinkingmachines: 'US',
 }
