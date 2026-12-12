@@ -254,7 +254,8 @@ describe('Model Database Validation', () => {
       'amazon-fmr-ergo': 32768,
       // Qwen4 35B-A3B: full_attention_interval 4 = 10 full of 40 layers x 2 kv x head_dim 256 x 2 (HF text_config
       // layer_types; vllm qwen4_exp QSA attention reads num_key_value_heads / head_dim). The QSA indexer caches
-      // (compressed keys, ratio 4) are not charged: their layout is not sourced twice (CHANGELOG)
+      // (one 128-wide key per 4 tokens, ~3% of KV) are not charged: no compression-ratio field, as DeepSeek V4.
+      // Known limit: the 20B n-gram lookup table counts as routed experts in splitMoEParams (CHANGELOG)
       'qwen-qwen4-35b-a3b': 10240,
     }
     // One assertion in both directions: every id in the map carries that value, and no
