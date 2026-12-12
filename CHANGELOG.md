@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Amazon Ergo (1.1T MoE, 55B active, 1M context). In-tree vLLM class since PR 71117. 16 global and 48 windowed (512 tokens) layers, 8 KV heads x 128. Weights measured for bf16, MXFP8 and native MXFP4.
+- Qwen4 35B A3B (56.8B total with the 20B n-gram embedding table, 3B active, 1M context). 10 full-attention and 30 gated-delta-net layers; recurrent state includes the PLE short-conv state. Weights measured for bf16, FP8 and bartowski GGUF.
+- Qwen4's QSA indexer caches (compressed keys, ratio 4, budget 2048) carry no `sparse_*` fields: their layout is not sourced twice, so decode reads stay at the full context.
+- Not added: PolyStrata (an inference runtime for GGUF models on consumer PCs, not a model).
+
 ## [2.4.0] - 2026-12-04
 
 ### Added
