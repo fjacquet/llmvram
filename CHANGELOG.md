@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-12
+
 ### Added
 
 - Amazon Ergo (1.1T MoE, 55B active, 1M context). In-tree vLLM class since PR 71117. 16 global and 48 windowed (512 tokens) layers, 8 KV heads x 128. Weights measured for bf16, MXFP8 and native MXFP4.
