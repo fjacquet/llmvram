@@ -35,6 +35,8 @@ import {
 // layer mixes, and explicit head_dim are not derivable from top-level config
 // fields) — this script never writes it.
 const MODEL_IDS = [
+  // Ergo (Amazon-FMR)
+  'Amazon-FMR/Ergo',
   // Inkling 2 (Thinking Machines)
   'thinkingmachines/Inkling-2-Mini',
   // Gemma 4 (Google)
@@ -42,7 +44,8 @@ const MODEL_IDS = [
   'google/gemma-4-12B-it',
   'google/gemma-4-26B-A4B-it',
 
-  // Qwen3.8 / Qwen3.6 (Alibaba)
+  // Qwen4 / Qwen3.8 / Qwen3.6 (Alibaba)
+  'Qwen/Qwen4-35B-A3B',
   'Qwen/Qwen3.8-27B',
   'Qwen/Qwen3.8-2.4T-A95B',
   'Qwen/Qwen3.6-27B',

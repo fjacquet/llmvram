@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Amazon Ergo (1.1T MoE, 55B active, 1M context). In-tree vLLM class since PR 71117. 16 global and 48 windowed (512 tokens) layers, 8 KV heads x 128. Weights measured for bf16, MXFP8 and native MXFP4.
+- Qwen4 35B A3B (56.8B total with the 20B n-gram embedding table, 3B active, 1M context). 10 full-attention and 30 gated-delta-net layers; recurrent state includes the PLE short-conv state. Weights measured for bf16, FP8 and bartowski GGUF.
+- Not added: PolyStrata (an inference runtime for GGUF models on consumer PCs, not a model).
+- Known limit, Qwen4 35B A3B: the 20B n-gram embedding table is a row lookup but `splitMoEParams` counts it as routed experts, so expected decode at batch above 1 is about a third too low (batch 1 is exact). Fixing it needs an optional lookup-only parameter field in the schema and engine.
+- Qwen4's QSA indexer caches (one 128-wide compressed key per 4 tokens, about 3% of the KV) carry no `sparse_*` fields: the existing fields have no compression ratio and require MLA, as for DeepSeek V4. Decode reads stay at full context, the safe direction.
+
 ## [2.4.0] - 2026-12-04
 
 ### Added

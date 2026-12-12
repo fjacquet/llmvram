@@ -79,8 +79,8 @@ Plus custom GPU input for any hardware.
 
 ## Models
 
-60 curated models, from Gemma, Qwen, Llama, DeepSeek, GLM, Kimi, Ling, Mistral, MiniMax,
-Nemotron, LFM and GPT OSS, with weight sizes measured from published checkpoints per
+62 curated models, from Gemma, Qwen, Llama, DeepSeek, GLM, Kimi, Ling, Mistral, MiniMax,
+Nemotron, LFM, Ergo and GPT OSS, with weight sizes measured from published checkpoints per
 quantization format. Custom models can be entered by hand.
 
 ## Learn more
