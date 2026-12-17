@@ -14,6 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Ling 3.2 Flash (572.6B safetensors total, 560B on the card, 25B active). Native multimodal wrapper (`BailingMoeV3VLForConditionalGeneration`, in-tree in vLLM) around the same text backbone as Ling 3.1 Flash: every attention and linear-attention field in `text_config` matches 3.1-1019 (diffed), so its KV and recurrent-state values carry over. Weights measured for native FP8 (535.22 GiB). `context_length` stays at the config's 262144; the card's 1M window needs a YaRN override. No GGUF or NVIDIA NVFP4 checkpoint exists yet.
 - MiniCPM5 15B A2.5B (15B total, 2.5B active, 524288 context). In-tree vLLM class (`minicpm5_moe`). 28 full-attention layers, 2 KV heads x 128; the output gate does not touch the cache. Weights measured for bf16, official GPTQ and bartowski GGUF. No NVIDIA NVFP4 or RedHatAI reference exists, so none is recorded.
 - Not added: Mistral NemoChonk previews (no vLLM class, restrictive license), Perplexity Hydra 1 Flash (fine-tune of GLM 5.3 Flash, already skipped), Nemotron 3.5 Decision (scoring model, not a chat model).
+- Apple M5 Ultra (512 GB, 1.2 TB/s, 80-core GPU, Mac Studio), M5 Pro (64 GB, 307 GB/s), M5 Max with the 32-core GPU (64 GB, 460 GB/s) and M6 (32 GB, 170 GB/s, Mac mini). Bandwidth and capacity are Apple's figures. Apple publishes no TFLOPS, so `fp16_tflops` is derived (cores x 128 shaders x 2 x clock x 2, the formula behind a third-party 66.36 TFLOPS for the M5 Ultra) and commented as such; the 32-core Max and Pro clocks are assumed at 1.62 GHz.
+- Not added: M6 Pro and M6 Max (Apple has announced neither).
+
+### Changed
+
+- The existing M5 Max is now named "Apple M5 Max (40-core GPU)" to tell it from the 32-core variant. Its id is unchanged.
 
 ## [2.5.0] - 2026-12-12
 

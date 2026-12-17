@@ -373,9 +373,9 @@ describe('GPU topology (v2 per-card audit, spec Section 3)', () => {
   }
 
   // 29 after the v2 audit (H200 NVL split from H200 SXM), plus GB200 NVL72,
-  // Vera Rubin NVL72, HGX Rubin NVL8 and the Intel D270.
-  it('lists 33 GPUs (29 after the v2 audit, plus GB200 NVL72, two Rubin rows and the D270)', () => {
-    expect(gpus).toHaveLength(33)
+  // Vera Rubin NVL72, HGX Rubin NVL8, the Intel D270, M5 Ultra, M5 Max 32-core, M5 Pro and M6.
+  it('lists 37 GPUs (29 after the v2 audit, plus GB200 NVL72, two Rubin rows, the D270 and four Apple rows)', () => {
+    expect(gpus).toHaveLength(37)
   })
 
   it('H100 PCIe: PCIe 5 with a 2-card NVLink bridge at 600 GB/s, dense FP16 756', () => {
@@ -460,5 +460,24 @@ describe('GPU topology (v2 per-card audit, spec Section 3)', () => {
     expect(gpu?.interconnect).toBe('pcie-5')
     expect(gpu?.max_gpus_per_node).toBe(8)
     expect(gpu?.min_gpus_per_node).toBeUndefined()
+  })
+
+  // Apple publishes bandwidth and capacity but no TFLOPS: fp16 is derived as
+  // cores x 128 shaders x 2 x clock x 2 (HMC's M5 Ultra figure, 66.36 at 80 cores, 1.62 GHz).
+  it.each([
+    ['apple-m5-ultra', 512, 1200, 66.4],
+    ['apple-m5-max-32gpu', 64, 460, 26.5],
+    ['apple-m5-pro', 64, 307, 16.6],
+    ['apple-m6', 32, 170, 10.7],
+  ])('lists %s as a single unified-memory Apple Silicon GPU', (id, vram, bandwidth, fp16) => {
+    const gpu = gpusData.find((g) => g.id === id)
+    expect(gpu?.manufacturer).toBe('apple')
+    expect(gpu?.tier).toBe('apple-silicon')
+    expect(gpu?.vram_gb).toBe(vram)
+    expect(gpu?.memory_bandwidth_gbps).toBe(bandwidth)
+    expect(gpu?.fp16_tflops).toBe(fp16)
+    expect(gpu?.unified_memory).toBe(true)
+    expect(gpu?.max_gpus_per_node).toBe(1)
+    expect(gpu?.fp8_tflops).toBeUndefined()
   })
 })
