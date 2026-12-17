@@ -198,6 +198,7 @@ describe('Model Database Validation', () => {
       // config.json g_proj only on layers 7, 15, ..., 71
       'inclusionai-ling-3.1-flash-1019': 5184,
       'inclusionai-ling-3.2-flash': 5184, // text_config identical to 3.1-1019 in every attention field (diffed 2026-12-17)
+      'openbmb-minicpm5-15b-a2.5b': 14336, // 28 full-attention layers x 2 x 2 kv x 128 (vLLM minicpm5_moe model.py: kv_heads = num_key_value_heads, head_dim = config, no window); card: 28 layers, 32 Q / 2 KV heads
       'liquidai-lfm2.5-2.6b': 8192, // GQA: 8 of 30 layers x (8 kv heads x 64 head_dim x 2)
       'qwen-qwen3.8-27b': 32768, // GQA: 16 of 64 layers x (4 kv heads x 256 head_dim x 2)
       'qwen-qwen3.8-2.4t-a95b': 47104, // GQA: 23 of 92 layers x 2048
@@ -663,6 +664,8 @@ const PUBLISHER_COUNTRY: Record<string, string> = {
   'meta-llama': 'US',
   // inclusionAI is Ant Group's lab; Ant Group, Hangzhou (https://www.businesswire.com/news/home/20260215551663/en/Ant-Group-Releases-Ling-2.5-1T-and-Ring-2.5-1T-Evolving-Its-Open-Source-AI-Model-Family, dateline Hangzhou)
   inclusionAI: 'CN',
+  // OpenBMB is backed by ModelBest Inc. (Tsinghua NLP spin-off), Haidian District, Beijing (https://modelbest.cn/en)
+  openbmb: 'CN',
   // MiniMax Group Inc. 2025 annual report (HKEX): PRC headquarters Xuhui District, Shanghai
   // (registered office is the Cayman Islands; the operating headquarters is used)
   MiniMaxAI: 'CN',

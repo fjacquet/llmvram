@@ -2852,6 +2852,84 @@
     "origin_country": "FR"
   },
   {
+    "id": "openbmb-minicpm5-15b-a2.5b",
+    "name": "MiniCPM5 15B A2.5B",
+    "architecture": "moe",
+    "num_parameters_billion": 15,
+    "hidden_size": 2048,
+    "num_hidden_layers": 28,
+    "num_attention_heads": 32,
+    "num_kv_heads": 2,
+    "intermediate_size": 8192,
+    "num_experts": 160,
+    "num_experts_per_token": 16,
+    "context_length": 524288,
+    "license": "Apache-2.0",
+    "hf_url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+    "active_parameters_billion": 2.5,
+    "kv_cache_elements_per_token": 14336,
+    "origin_country": "CN",
+    "head_dim": 128,
+    "weight_refs": {
+      "bf16": {
+        "repo": "openbmb/MiniCPM5-15B-A2.5B",
+        "gib": 27.95
+      },
+      "gptq": {
+        "repo": "openbmb/MiniCPM5-15B-A2.5B-GPTQ",
+        "gib": 8.01,
+        "high_precision": {
+          "params_b": 0.544,
+          "gib": 1.01
+        }
+      },
+      "gguf-q8_0": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 14.87
+      },
+      "gguf-q6_k": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 12.42
+      },
+      "gguf-q5_k_m": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 10.84
+      },
+      "gguf-q5_k_s": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 10.13
+      },
+      "gguf-q4_k_m": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 9.1
+      },
+      "gguf-q4_k_s": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 8.49
+      },
+      "gguf-q4_0": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 8.05
+      },
+      "gguf-q3_k_l": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 7.46
+      },
+      "gguf-q3_k_m": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 7
+      },
+      "gguf-q3_k_s": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 6.52
+      },
+      "gguf-q2_k": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 5.6
+      }
+    }
+  },
+  {
     "id": "minimax-m2.1",
     "name": "MiniMax M2.1",
     "architecture": "moe",
