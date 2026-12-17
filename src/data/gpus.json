@@ -439,34 +439,19 @@
     "tier": "datacenter"
   },
   {
-    "id": "apple-m1-ultra",
-    "name": "Apple M1 Ultra",
+    "id": "apple-m5-ultra",
+    "name": "Apple M5 Ultra",
     "manufacturer": "apple",
-    "vram_gb": 128,
-    "memory_bandwidth_gbps": 800,
+    "vram_gb": 512,
+    "memory_bandwidth_gbps": 1200,
     "memory_type": "Unified",
     "bus_width": 0,
-    "fp16_tflops": 21,
+    "fp16_tflops": 66.4,
     "max_gpus_per_node": 1,
     "tier": "apple-silicon",
     "interconnect": "unified",
     "unified_memory": true,
-    "spec_url": "https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/"
-  },
-  {
-    "id": "apple-m2-ultra",
-    "name": "Apple M2 Ultra",
-    "manufacturer": "apple",
-    "vram_gb": 192,
-    "memory_bandwidth_gbps": 800,
-    "memory_type": "Unified",
-    "bus_width": 0,
-    "fp16_tflops": 27,
-    "max_gpus_per_node": 1,
-    "tier": "apple-silicon",
-    "interconnect": "unified",
-    "unified_memory": true,
-    "spec_url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/"
+    "spec_url": "https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/"
   },
   {
     "id": "apple-m3-ultra",
@@ -484,19 +469,34 @@
     "spec_url": "https://www.apple.com/newsroom/2025/03/apple-reveals-m3-ultra-taking-apple-silicon-to-a-new-extreme/"
   },
   {
-    "id": "apple-m5-ultra",
-    "name": "Apple M5 Ultra",
+    "id": "apple-m2-ultra",
+    "name": "Apple M2 Ultra",
     "manufacturer": "apple",
-    "vram_gb": 512,
-    "memory_bandwidth_gbps": 1200,
+    "vram_gb": 192,
+    "memory_bandwidth_gbps": 800,
     "memory_type": "Unified",
     "bus_width": 0,
-    "fp16_tflops": 66.4,
+    "fp16_tflops": 27,
     "max_gpus_per_node": 1,
     "tier": "apple-silicon",
     "interconnect": "unified",
     "unified_memory": true,
-    "spec_url": "https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/"
+    "spec_url": "https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/"
+  },
+  {
+    "id": "apple-m1-ultra",
+    "name": "Apple M1 Ultra",
+    "manufacturer": "apple",
+    "vram_gb": 128,
+    "memory_bandwidth_gbps": 800,
+    "memory_type": "Unified",
+    "bus_width": 0,
+    "fp16_tflops": 21,
+    "max_gpus_per_node": 1,
+    "tier": "apple-silicon",
+    "interconnect": "unified",
+    "unified_memory": true,
+    "spec_url": "https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/"
   },
   {
     "id": "apple-m5-max",
