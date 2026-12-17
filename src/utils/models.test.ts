@@ -178,6 +178,7 @@ describe('Model Database Validation', () => {
       // key of index_head_dim 128 / ratio = 3 x 64 + 128. Second source: the card's "890 bytes per
       // token" = 1280 main x 0.5625 (FP4 + one E4M3 scale per 16) + 320 indexer x 0.53 (MXFP4 68/128)
       'deepseek-ai-deepseek-v4.1-flash-1017': 1600, // 768 + 512 + 320
+      'deepseek-ai-deepseek-v4.1-flash-1214': 1600, // config.json identical to -1017 (diffed 2026-12-17)
       'moonshotai-kimi-k2-thinking': 35136,
       'moonshotai-kimi-k2-instruct': 35136,
       'moonshotai-kimi-k2.5': 35136,
@@ -285,6 +286,7 @@ describe('Model Database Validation', () => {
       // 40 backbone layers, each builds its own DeepseekV4SWACache (attention.py swa_cache_layer),
       // config sliding_window 128, head_dim 512. Bounded replay changes persistence, not memory
       'deepseek-ai-deepseek-v4.1-flash-1017': [20480, 128],
+      'deepseek-ai-deepseek-v4.1-flash-1214': [20480, 128], // same config as -1017
       'google-gemma-3-1b': [11264, 512], // 22 local x 1 kv x 256 x 2
       'google-gemma-3-4b': [59392, 1024], // 29 local x 4 kv x 256 x 2
       'google-gemma-3-12b': [163840, 1024], // 40 local x 8 kv x 256 x 2

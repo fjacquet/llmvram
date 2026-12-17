@@ -361,6 +361,58 @@
     }
   },
   {
+    "id": "deepseek-ai-deepseek-v4.1-flash-1214",
+    "name": "DeepSeek V4.1 Flash (1214)",
+    "architecture": "moe",
+    "num_parameters_billion": 763.2,
+    "hidden_size": 5120,
+    "num_hidden_layers": 40,
+    "num_attention_heads": 64,
+    "num_kv_heads": 1,
+    "intermediate_size": 2304,
+    "num_experts": 384,
+    "num_experts_per_token": 6,
+    "context_length": 1048576,
+    "license": "MIT",
+    "hf_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "kv_cache_elements_per_token": 1600,
+    "kv_sliding_elements_per_token": 20480,
+    "kv_sliding_window": 128,
+    "active_parameters_billion": 16,
+    "weight_refs": {
+      "mxfp4": {
+        "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        "gib": 475.25,
+        "high_precision": {
+          "params_b": 2.019,
+          "gib": 3.84
+        }
+      }
+    },
+    "origin_country": "CN",
+    "num_sliding_attention_layers": 2,
+    "head_dim": 512,
+    "compressed_attention": {
+      "topk": 512,
+      "indexer_heads": 32,
+      "indexer_head_dim": 128,
+      "classes": [
+        {
+          "layers": 18,
+          "ratio": 2,
+          "indexed": true,
+          "indexer_layers": 3
+        },
+        {
+          "layers": 20,
+          "ratio": 1,
+          "indexed": true,
+          "indexer_layers": 5
+        }
+      ]
+    }
+  },
+  {
     "id": "mistralai-devstral-2-123b",
     "name": "Devstral 2 123B",
     "architecture": "dense",

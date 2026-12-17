@@ -596,7 +596,7 @@ describe('attention FLOPs layer mix', () => {
 
   it('DeepSeek V4 layer classes add up to num_hidden_layers', () => {
     const v4 = (modelsData as Model[]).filter((m) => m.compressed_attention)
-    expect(v4).toHaveLength(3)
+    expect(v4).toHaveLength(4)
     for (const m of v4) {
       const n =
         (m.num_sliding_attention_layers ?? 0) +
