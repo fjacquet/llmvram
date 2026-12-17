@@ -197,6 +197,7 @@ describe('Model Database Validation', () => {
       // MLA (cache = kv_lora_rank 512 + qk_rope_head_dim 64); card: "63 KDA + 9 Gated MLA (7:1)";
       // config.json g_proj only on layers 7, 15, ..., 71
       'inclusionai-ling-3.1-flash-1019': 5184,
+      'inclusionai-ling-3.2-flash': 5184, // text_config identical to 3.1-1019 in every attention field (diffed 2026-12-17)
       'liquidai-lfm2.5-2.6b': 8192, // GQA: 8 of 30 layers x (8 kv heads x 64 head_dim x 2)
       'qwen-qwen3.8-27b': 32768, // GQA: 16 of 64 layers x (4 kv heads x 256 head_dim x 2)
       'qwen-qwen3.8-2.4t-a95b': 47104, // GQA: 23 of 92 layers x 2048
@@ -322,6 +323,7 @@ describe('Model Database Validation', () => {
       'inclusionai-ling-3.0-flash',
       'inclusionai-ling-3.0-tiny',
       'inclusionai-ling-3.1-flash-1019',
+      'inclusionai-ling-3.2-flash',
       'mistralai-mistral-large-3-675b',
       'mistralai-mistral-large-4-1t-a52b',
       'mistralai-mistral-small-4-119b',
@@ -376,6 +378,7 @@ describe('Model Database Validation', () => {
       // chunk_kda recurrent state, same layer split. fp32 recurrent is charged (same for K3 above):
       // bailing_moe_v3.py get_state_dtype never passes mamba_ssm_cache_dtype, so auto = fp32
       'inclusionai-ling-3.1-flash-1019': 273530880,
+      'inclusionai-ling-3.2-flash': 273530880, // same KDA layout as 3.1-1019
       // mamba2: conv (heads*head_dim + 2*8*128) x 3 bf16, recurrent heads x head_dim x 128 fp32
       'nvidia-nemotron-3-nano-30b-a3b': 49082368, // 23 mamba layers
       'nvidia-nemotron-3-nano-4b': 83801088, // 21 layers, 96 x 80
