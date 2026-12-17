@@ -516,6 +516,30 @@ const GPUS: GPU[] = [
     spec_url: 'https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html',
   },
 
+  // Intel Datacenter
+  // GPU D270 (Crescent Island), preliminary: in customer sampling, GA expected 2027.
+  // Bandwidth and FP8 are Intel's own figures as reported by the press (OCP 2026, Hot
+  // Chips 2026): no datasheet yet. Intel has not published FP16, so fp16 is derived as
+  // FP8 / 2 (the dense ratio on NVIDIA/AMD parts through Blackwell). No FP4 or FP32 figure.
+  // One blog says 1280-bit bus, unconfirmed, so 0. No scale-up fabric: multi-card is
+  // PCIe 5.0. 8 per node is Intel's "eight-GPU server" claim; no server SKU exists yet.
+  // The 480 GB ODM variant is not listed (no partner SKU).
+  {
+    id: 'intel-d270-160gb',
+    name: 'Intel GPU D270 160GB (preliminary)',
+    manufacturer: 'intel',
+    vram_gb: 160,
+    memory_bandwidth_gbps: 1500,
+    memory_type: 'LPDDR5X',
+    bus_width: 0,
+    fp16_tflops: 650,
+    fp8_tflops: 1300,
+    tdp_watts: 350,
+    interconnect: 'pcie-5',
+    max_gpus_per_node: 8,
+    tier: 'datacenter',
+  },
+
   // Apple Silicon
   {
     id: 'apple-m1-ultra',
