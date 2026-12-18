@@ -516,6 +516,58 @@ const GPUS: GPU[] = [
     spec_url: 'https://www.amd.com/en/products/accelerators/instinct/mi300/mi300x.html',
   },
 
+  // AMD EPYC 9005 (Zen 5), one socket per row (ADR 0014). 12 channels x 6400 MT/s x 8 B = 614.4 GB/s
+  // theoretical (Supermicro, AMD datasheet). vram_gb is the 2DPC x 256 GB maximum (6 TB, AMD
+  // architecture overview). fp16_tflops is the AVX-512 BF16 peak, derived: cores x base GHz x 128
+  // FLOPs/cycle, assuming Zen 5's dual native 512-bit FMA matches Intel's 2 units (vdpbf16ps
+  // throughput unverified). Base clock stands in for the unpublished all-core AVX-512 clock.
+  // xGMI to the second socket. See docs/gpu-specs-reference.md.
+  {
+    id: 'amd-epyc-9965',
+    name: 'AMD EPYC 9965 (per socket)',
+    manufacturer: 'amd',
+    vram_gb: 6144,
+    memory_bandwidth_gbps: 614.4,
+    memory_type: 'DDR5',
+    bus_width: 0,
+    fp16_tflops: 55.3, // 192 cores x 2.25 GHz x 128
+    tdp_watts: 500,
+    interconnect: 'xgmi',
+    max_gpus_per_node: 2,
+    tier: 'server-cpu',
+    spec_url: 'https://www.amd.com/en/products/processors/server/epyc/9005-series.html',
+  },
+  {
+    id: 'amd-epyc-9755',
+    name: 'AMD EPYC 9755 (per socket)',
+    manufacturer: 'amd',
+    vram_gb: 6144,
+    memory_bandwidth_gbps: 614.4,
+    memory_type: 'DDR5',
+    bus_width: 0,
+    fp16_tflops: 44.2, // 128 cores x 2.7 GHz x 128
+    tdp_watts: 500,
+    interconnect: 'xgmi',
+    max_gpus_per_node: 2,
+    tier: 'server-cpu',
+    spec_url: 'https://www.amd.com/en/products/processors/server/epyc/9005-series.html',
+  },
+  {
+    id: 'amd-epyc-9575f',
+    name: 'AMD EPYC 9575F (per socket)',
+    manufacturer: 'amd',
+    vram_gb: 6144,
+    memory_bandwidth_gbps: 614.4,
+    memory_type: 'DDR5',
+    bus_width: 0,
+    fp16_tflops: 27.0, // 64 cores x 3.3 GHz x 128
+    tdp_watts: 400,
+    interconnect: 'xgmi',
+    max_gpus_per_node: 2,
+    tier: 'server-cpu',
+    spec_url: 'https://www.amd.com/en/products/processors/server/epyc/9005-series.html',
+  },
+
   // Intel Datacenter
   // GPU D270 (Crescent Island), preliminary: in customer sampling, GA expected 2027.
   // Bandwidth and FP8 are Intel's own figures as reported by the press (OCP 2026, Hot
@@ -538,6 +590,44 @@ const GPUS: GPU[] = [
     interconnect: 'pcie-5',
     max_gpus_per_node: 8,
     tier: 'datacenter',
+  },
+
+  // Intel Xeon 6 (Granite Rapids-AP), one socket per row (ADR 0014). Decode is bandwidth-bound, so
+  // memory_bandwidth_gbps is the theoretical DRAM peak: 12 channels x 8800 MT/s MRDIMM x 8 B = 844.8.
+  // vram_gb is the 1DPC x 256 GB maximum (3 TB, Intel ARK 6972P); a real server holds less.
+  // fp16_tflops is the AVX-512 BF16 peak, derived and not published: cores x base GHz x 128
+  // FLOPs/cycle (2 FMA units x 16 FP32 lanes x 2 BF16 products x 2; vdpbf16ps). Base clock stands
+  // in for the all-core AVX-512 clock, which Intel does not publish. No AMX rate (out of scope).
+  // UPI 2.0 to the second socket. See docs/gpu-specs-reference.md.
+  {
+    id: 'intel-xeon-6980p',
+    name: 'Intel Xeon 6980P (per socket)',
+    manufacturer: 'intel',
+    vram_gb: 3072,
+    memory_bandwidth_gbps: 844.8,
+    memory_type: 'MRDIMM',
+    bus_width: 0,
+    fp16_tflops: 32.8, // 128 cores x 2.0 GHz x 128
+    tdp_watts: 500,
+    interconnect: 'upi',
+    max_gpus_per_node: 2,
+    tier: 'server-cpu',
+    spec_url: 'https://www.intel.com/content/www/us/en/products/sku/240777.html',
+  },
+  {
+    id: 'intel-xeon-6960p',
+    name: 'Intel Xeon 6960P (per socket)',
+    manufacturer: 'intel',
+    vram_gb: 3072,
+    memory_bandwidth_gbps: 844.8,
+    memory_type: 'MRDIMM',
+    bus_width: 0,
+    fp16_tflops: 24.9, // 72 cores x 2.7 GHz x 128
+    tdp_watts: 500,
+    interconnect: 'upi',
+    max_gpus_per_node: 2,
+    tier: 'server-cpu',
+    spec_url: 'https://www.intel.com/content/www/us/en/products/sku/240775.html',
   },
 
   // Apple Silicon

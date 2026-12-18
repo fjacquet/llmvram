@@ -1,6 +1,6 @@
 import gpusData from '@data/gpus.json'
 import modelsData from '@data/models.json'
-import { type GPU, type Model, validateGPUs, validateModels } from '@utils/schemas'
+import { type GPU, GPUSchema, type Model, validateGPUs, validateModels } from '@utils/schemas'
 import Decimal from 'decimal.js'
 import { describe, expect, it } from 'vitest'
 import { INTERCONNECT_LABELS, INTERCONNECT_SPECS } from './constants'
@@ -1144,5 +1144,30 @@ describe('tensor parallel splits linear-attention state', () => {
     expect(state.toNumber()).toBeGreaterThan(0)
     const attentionKV = single.kvCache.sub(state)
     expect(tp.perGPU.kvCache.toString()).toBe(attentionKV.add(state.div(8)).toString())
+  })
+})
+
+describe('server CPU sockets', () => {
+  const socket: GPU = { ...h100, tier: 'server-cpu', max_gpus_per_node: 2 }
+
+  it('resolves UPI and xGMI as their own links', () => {
+    expect(resolveInterconnect({ ...socket, interconnect: 'upi' }, 2)).toBe('upi')
+    expect(resolveInterconnect({ ...socket, interconnect: 'xgmi' }, 2)).toBe('xgmi')
+  })
+
+  it('a CPU with no socket link falls to none, never a PCIe stand-in', () => {
+    expect(resolveInterconnect({ ...socket, interconnect: undefined }, 1)).toBe('none')
+  })
+
+  it('UPI and xGMI are 2-socket links (derived from links x lanes x rate, see gpu-specs-reference)', () => {
+    expect(INTERCONNECT_SPECS.upi.bandwidthGBps).toBe(720)
+    expect(INTERCONNECT_SPECS.xgmi.bandwidthGBps).toBe(512)
+    expect(INTERCONNECT_SPECS.upi.recommendedMaxTPDegree).toBe(2)
+    expect(INTERCONNECT_SPECS.xgmi.recommendedMaxTPDegree).toBe(2)
+  })
+
+  it('the schema accepts the server-cpu tier and both links', () => {
+    expect(() => GPUSchema.parse({ ...socket, interconnect: 'upi' })).not.toThrow()
+    expect(() => GPUSchema.parse({ ...socket, interconnect: 'xgmi' })).not.toThrow()
   })
 })

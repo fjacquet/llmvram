@@ -441,11 +441,15 @@ export function resolveInterconnect(gpu: GPU, groupSize: number): InterconnectTy
   // AMD Infinity Fabric (xGMI) — its own tier, not a PCIe stand-in
   if (interconnect === 'infinity-fabric') return 'infinity-fabric'
 
+  // CPU socket-to-socket links (2P servers)
+  if (interconnect === 'upi') return 'upi'
+  if (interconnect === 'xgmi') return 'xgmi'
+
   // Fallback based on GPU tier for undefined or 'none'
   if (interconnect === undefined || interconnect === 'none') {
     if (gpu.tier === 'datacenter') return 'pcie-5'
     if (gpu.tier === 'consumer') return 'pcie-4'
-    return 'none' // apple-silicon
+    return 'none' // apple-silicon, server-cpu (a socket with no declared link)
   }
 
   return 'none'

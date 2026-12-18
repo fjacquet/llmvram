@@ -634,6 +634,17 @@ describe('uiStore: sizing mode and rack GPUs (2026-11-11, sizing T5)', () => {
     expect(store.getState().selectedGPU).toBeNull()
   })
 
+  it('setMode(training) with a server CPU selected clears it instead of bouncing back', async () => {
+    const store = await freshStore()
+    const cpu = gpus.find((g) => g.tier === 'server-cpu')
+    if (!cpu) throw new Error('no CPU row')
+    store.getState().setSelectedGPU(cpu)
+    store.getState().setMode('training')
+    const state = store.getState()
+    expect(state.mode).toBe('training')
+    expect(state.selectedGPU).toBeNull()
+  })
+
   it('setMode(sizing) with a server GPU swaps in the default rack GPU, with a notice, no loop', async () => {
     const store = await freshStore()
     store.getState().setSelectedGPU(H100)

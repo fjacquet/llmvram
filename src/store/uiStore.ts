@@ -6,6 +6,7 @@ import {
   type Correction,
   DEFAULT_RULE_CONFIG,
   isRackGPU,
+  isServerCPU,
   type Notice,
   type NoticeSource,
   normalizeConfig,
@@ -358,6 +359,20 @@ export const useUIStore = create<UIState>()(
               to: mode,
               subject: 'mode',
               message: `${selectedGPU.name} is sized as a rack; pick a server GPU`,
+            },
+          ])
+          return
+        }
+        // Same for a server CPU entering Training: R18 would bounce the mode back to Inference.
+        if (mode === 'training' && isServerCPU(selectedGPU)) {
+          commit(set, get, { mode, selectedGPU: null }, 'mode', [
+            {
+              rule: 'R18',
+              field: 'mode',
+              from: 'inference',
+              to: mode,
+              subject: 'mode',
+              message: `${selectedGPU?.name} runs inference only; pick a GPU to train`,
             },
           ])
           return

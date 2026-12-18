@@ -123,6 +123,7 @@ export type RuleId =
   | 'R15'
   | 'R16'
   | 'R17'
+  | 'R18'
 
 /** What the correction was adjusted for; picks the notice title for a plain setting change */
 export type CorrectionSubject = 'gpu' | 'model' | 'mode' | 'preset' | 'offload' | 'range'
@@ -482,6 +483,26 @@ export const RULES: readonly Rule[] = [
         : [],
   },
   {
+    id: 'R18',
+    // A CPU socket has no training path here and no separate host memory: RAM is the only tier.
+    modes: NOT_SIZING,
+    check: (c, { gpu }) => {
+      if (!gpu || !isServerCPU(gpu)) return []
+      const message = `Adjusted for ${gpu.name}: a CPU runs inference only, from its own RAM.`
+      const out: Correction[] = []
+      if (c.mode === 'training') {
+        out.push(fix('R18', 'mode', 'training', 'inference', 'mode', message))
+      }
+      if (c.mode === 'inference' && c.offloadingEnabled) {
+        out.push(fix('R18', 'offloadingEnabled', true, false, 'gpu', message))
+      }
+      if (c.kvTier.tier !== 'none') {
+        out.push(fix('R18', 'kvTier', c.kvTier, { ...c.kvTier, tier: 'none' }, 'gpu', message))
+      }
+      return out
+    },
+  },
+  {
     id: 'R7',
     modes: TRAINING,
     // Explicit list, not FRAMEWORK_PRESETS[p].mode: 'none' is valid in both modes.
@@ -753,8 +774,14 @@ export function isRackGPU(gpu: GPU): boolean {
   return gpu.max_gpus_per_node > 8
 }
 
+/** A CPU socket listed as a machine (ADR 0014): inference only, from its own RAM */
+export function isServerCPU(gpu: GPU | null): boolean {
+  return gpu?.tier === 'server-cpu'
+}
+
 /** Machines split by mode: Sizing lists rack GPUs only, Inference/Training discrete servers only */
 export function gpuAllowed(mode: ConfigMode, gpu: GPU): boolean {
+  if (isServerCPU(gpu)) return mode === 'inference'
   return (mode === 'sizing') === isRackGPU(gpu)
 }
 
@@ -825,13 +852,14 @@ export function allowedOptions(
   const unified = gpu?.unified_memory === true
   // Sizing hides offloading, so a stale flag must not empty the tier list
   const offloadsKV = input.mode !== 'sizing' && input.offloadingEnabled && input.kvCacheOffload
-  const kvTiers: KVTierType[] = offloadsKV
-    ? ['none']
-    : KV_TIER_TYPES.filter((tier) => {
-        if (tier === 'host-grace') return !unified && graceLinkGBps(gpu?.id ?? '') !== null
-        if (tier === 'host-pcie') return !unified
-        return true
-      })
+  const kvTiers: KVTierType[] =
+    offloadsKV || isServerCPU(gpu)
+      ? ['none']
+      : KV_TIER_TYPES.filter((tier) => {
+          if (tier === 'host-grace') return !unified && graceLinkGBps(gpu?.id ?? '') !== null
+          if (tier === 'host-pcie') return !unified
+          return true
+        })
 
   const variants = gpu && gpu.max_gpus_per_node > 1 ? (gpu.interconnect_options ?? []) : []
 
@@ -845,7 +873,7 @@ export function allowedOptions(
   }
 }
 
-export type SoftWarningId = 'W3' | 'W6' | 'W8' | 'W9' | 'W10'
+export type SoftWarningId = 'W3' | 'W6' | 'W8' | 'W9' | 'W10' | 'W11'
 
 /** A soft rule: shown inline, the value is kept (spec Section 1). W1/W2/W4/W5 live where they already render. */
 export interface SoftWarning {
@@ -893,6 +921,12 @@ export function softWarnings(
     out.push({
       id: 'W9',
       message: `vLLM can't run tensor parallel over ${config.numGPUs} GPUs for ${model.name} (${model.num_attention_heads} attention heads). ${gpuName(gpu)} is one ${config.numGPUs}-GPU machine: use pipeline parallel.`,
+    })
+  }
+  if (gpu && isServerCPU(gpu)) {
+    out.push({
+      id: 'W11',
+      message: `Figures assume memory interleaved across all channels (sub-NUMA clustering off). vLLM's CPU backend treats each NUMA node as one rank, so a weight shard plus KV must fit one NUMA node.`,
     })
   }
   const stages =

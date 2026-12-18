@@ -10,6 +10,7 @@ import {
   type Correction,
   DEFAULT_RULE_CONFIG,
   gpuAllowed,
+  isServerCPU,
   isValidTPDegree,
   MAX_NORMALIZE_PASSES,
   normalizeConfig,
@@ -46,6 +47,16 @@ const M3 = findGPU('apple-m3-ultra') // max 1
 const UNIFIED_M3 = M3 // unified_memory comes from gpus.json since Task 3a
 // Derived row, validated by the real schema. After Task 3a no database GPU
 // carries interconnect_options, so R5 is only reachable through a row like this one.
+// A server CPU socket: a derived row until the Xeon/EPYC rows exist, validated by the real schema.
+const CPU = validateGPU({
+  ...H100,
+  id: 'test-cpu-socket',
+  name: 'Test CPU socket',
+  tier: 'server-cpu',
+  max_gpus_per_node: 2,
+  interconnect: 'upi',
+  nvlink_bridge: undefined,
+})
 const WITH_OPTIONS = validateGPU({ ...H100, interconnect_options: ['nvlink-4', 'pcie-5'] })
 
 const cfg = (patch: Partial<RuleConfig> = {}): RuleConfig => ({ ...DEFAULT_RULE_CONFIG, ...patch })
@@ -461,6 +472,35 @@ const CASES: RuleCase[] = [
     model: KIMI_K3,
     gpu: H100,
     expected: { numGPUs: 6 },
+  },
+  // R18: a server CPU is inference-only, from its own RAM
+  {
+    rule: 'R18',
+    path: 'field',
+    name: 'training on a CPU socket',
+    config: { mode: 'training' },
+    model: L70,
+    gpu: CPU,
+    expected: { mode: 'inference' },
+  },
+  {
+    rule: 'R18',
+    path: 'dependency',
+    name: 'offloading on, then a CPU socket',
+    config: { offloadingEnabled: true, offloadTarget: 'cpu-ram' },
+    model: L70,
+    gpu: CPU,
+    validUnder: { model: L70, gpu: H100 },
+    expected: { offloadingEnabled: false },
+  },
+  {
+    rule: 'R18',
+    path: 'link',
+    name: 'shared link: host KV tier on a CPU socket',
+    config: { kvTier: { ...DEFAULT_KV_TIER, tier: 'host-pcie' } },
+    model: L70,
+    gpu: CPU,
+    expected: { kvTier: { ...DEFAULT_KV_TIER, tier: 'none' } },
   },
 ]
 
@@ -1280,5 +1320,65 @@ describe('context mix and TTFT target (R16, R17)', () => {
     )
     expect(w.map((x) => x.id)).toEqual(['W10'])
     expect(w[0]?.message).toContain(String(native * 2))
+  })
+})
+
+describe('server CPU sockets (2026-12-18)', () => {
+  it('isServerCPU is true only for the server-cpu tier', () => {
+    expect(isServerCPU(CPU)).toBe(true)
+    expect(isServerCPU(H100)).toBe(false)
+    expect(isServerCPU(null)).toBe(false)
+  })
+
+  it('a CPU is offered in the Inference list only, never in Training or Sizing', () => {
+    expect(gpuAllowed('inference', CPU)).toBe(true)
+    expect(gpuAllowed('training', CPU)).toBe(false)
+    expect(gpuAllowed('sizing', CPU)).toBe(false)
+  })
+
+  it('R18 clears an NVMe or network KV tier too, and allowedOptions offers only none', () => {
+    for (const tier of ['local-nvme', 'network'] as const) {
+      const r = normalizeConfig(cfg({ kvTier: { ...DEFAULT_KV_TIER, tier } }), L70, CPU)
+      expect(r.config.kvTier.tier).toBe('none')
+      expect(ruleFixes(r, 'R18')).toHaveLength(1)
+    }
+    const input = { ...DEFAULT_RULE_CONFIG, mode: 'inference' as const }
+    expect(allowedOptions(input, L70, CPU).kvTiers).toEqual(['none'])
+  })
+
+  it('a CPU in a Sizing link is swapped for the first rack GPU, once', () => {
+    const swap = rackGPUCorrection('sizing', CPU, gpus)
+    expect(swap?.correction.rule).toBe('R15')
+    expect(swap?.gpu.max_gpus_per_node).toBeGreaterThan(8)
+  })
+
+  it('max_gpus_per_node stays a hard bound: 3 sockets clamp to 2 (R1)', () => {
+    const r = normalizeConfig(cfg({ numGPUs: 3 }), L70, CPU)
+    expect(r.config.numGPUs).toBe(2)
+    expect(ruleFixes(r, 'R1')).toHaveLength(1)
+  })
+
+  it('R18 names its notice', () => {
+    const r = normalizeConfig(cfg({ mode: 'training' }), L70, CPU)
+    expect(ruleFixes(r, 'R18')[0]?.message).toBe(
+      `Adjusted for ${CPU.name}: a CPU runs inference only, from its own RAM.`,
+    )
+  })
+
+  it('R18 does not touch a normal inference config on a CPU', () => {
+    expect(ruleFixes(normalizeConfig(cfg(), L70, CPU), 'R18')).toEqual([])
+  })
+
+  it('W11 warns about NUMA on a CPU in Inference, and only there', () => {
+    const base = {
+      mode: 'inference' as const,
+      numGPUs: 1,
+      numNodes: 1,
+      shardingStrategy: 'tensor-parallel' as const,
+    }
+    const w = softWarnings(base, L70, CPU)
+    expect(w.map((x) => x.id)).toContain('W11')
+    expect(w.find((x) => x.id === 'W11')?.message).toMatch(/interleaved across all channels/)
+    expect(softWarnings(base, L70, H100).map((x) => x.id)).not.toContain('W11')
   })
 })

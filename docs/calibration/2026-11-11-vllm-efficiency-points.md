@@ -965,3 +965,14 @@ Reading, under the rules above:
   (rule above), so these ITLs include prefill. They show the engine optimistic for hybrids
   (ceiling / measured 0.25 to 0.44 against the 0.47 band) but cannot calibrate it. DeepSeek V4.1
   Flash on the same page uses speculative decoding and is outside the accepted configurations.
+
+## CPU reference figures (2026-12-18, not accepted)
+
+Vendor-produced vLLM-on-CPU figures, listed so a future CPU calibration can start from them. None is
+accepted: each is vendor-run, with different models, batches and baselines, and none feeds the model
+(ADR 0014: CPU speed is ceiling only).
+
+- Intel, vLLM v0.9.1 with AMX on Xeon 6767P: output tok/s at a 100 ms TPOT target ([Intel blog](https://community.intel.com/t5/Blogs/Tech-Innovation/Artificial-Intelligence-AI/Accelerating-vLLM-Inference-Intel-Xeon-6-Processor-Advantage/post/1717082)).
+- Lenovo, Xeon 6960P/6972P: about 30 tok/s per user at 1-8 users, first token under 200 ms ([Lenovo Press LP2463](https://lenovopress.lenovo.com/lp2463-power-efficient-llm-inference-with-intel-xeon-6-processors)).
+- AMD's rebuttal, EPYC 9555 (DDR5-6400) against Xeon 6767P (MRDIMM-8800) ([AMD blog](https://www.amd.com/en/blogs/2025/unlocking-optimal-llm-performance-on-amd-epyc--cpus-with-vllm.html)).
+- Intel MLPerf v6.1, 2x 6980P with MRDIMM-8800, no accelerator: the 2.4x server-scenario claim has an unclear baseline.

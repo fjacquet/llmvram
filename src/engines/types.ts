@@ -79,7 +79,9 @@ export interface PerformanceEstimate {
   /**
    * What vLLM is expected to deliver: tok/s = ceiling x decodeEfficiency(batch), TTFT and prefill =
    * ceiling / PREFILL_EFFICIENCY (spec P2). Every other field above is the theoretical ceiling.
+   * A server CPU has no vLLM calibration (ADR 0014): `ceilingOnly` is true and `expected` equals the ceiling.
    */
+  ceilingOnly: boolean
   expected: {
     tokensPerSecond: Decimal
     timeToFirstToken: Decimal
@@ -143,6 +145,8 @@ export type InterconnectType =
   | 'nvlink-5'
   | 'nvlink-6'
   | 'infinity-fabric'
+  | 'upi'
+  | 'xgmi'
   | 'pcie-4'
   | 'pcie-5'
   | 'none'

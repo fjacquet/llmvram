@@ -284,3 +284,39 @@ fetches, so their 14 TB/s figure comes from search-result excerpts.
   absent from the Rubin rows, and `bus_width` is 0.
 - GB200's TDP of 1200 W appears only on InferenceX, not on NVIDIA's page, so the
   field is left absent.
+
+## Server CPUs (per socket, AVX-512, 2026-12-18)
+
+Rows model one socket as a machine (ADR 0014). Decode is bandwidth-bound, so `memory_bandwidth_gbps`
+is the theoretical peak: channels x MT/s x 8 B. Measured bandwidth is typically lower; figures are ceilings.
+
+| SKU        | Cores | Base GHz | Channels x MT/s    | GB/s  | Max RAM/socket                               | TDP   | BF16 peak (derived) |
+| ---------- | ----- | -------- | ------------------ | ----- | -------------------------------------------- | ----- | ------------------- |
+| Xeon 6980P | 128   | 2.0      | 12 x 8800 (MRDIMM) | 844.8 | 3 TB (1DPC x 256 GB, per the 6972P ARK page) | 500 W | 32.8 TFLOPS         |
+| Xeon 6960P | 72    | 2.7      | 12 x 8800 (MRDIMM) | 844.8 | 3 TB                                         | 500 W | 24.9 TFLOPS         |
+| EPYC 9965  | 192   | 2.25     | 12 x 6400          | 614.4 | 6 TB (2DPC x 256 GB)                         | 500 W | 55.3 TFLOPS         |
+| EPYC 9755  | 128   | 2.7      | 12 x 6400          | 614.4 | 6 TB                                         | 500 W | 44.2 TFLOPS         |
+| EPYC 9575F | 64    | 3.3      | 12 x 6400          | 614.4 | 6 TB                                         | 400 W | 27.0 TFLOPS         |
+
+**BF16 peak** = cores x base GHz x 128 FLOPs/cycle/core. 128 = 2 AVX-512 FMA units x 16 FP32 lanes x 2 BF16
+products x 2 (`vdpbf16ps`). Base clock stands in for the all-core AVX-512 clock, which neither vendor publishes.
+Derived, not measured. Unverified: Zen 5 `vdpbf16ps` throughput (assumed equal to Intel's 2 units; AMD
+confirms dual native 512-bit FMA, quoting 32 FP64 FLOPs/cycle). Intel's AVX512_BF16 and 2 AVX-512 FMA units
+are listed on the 6980P page.
+
+**Socket link** (2P only), bidirectional per socket, raw lane rate, protocol overhead ignored, derived:
+
+- Intel UPI 2.0: 6 links x 20 lanes x 24 GT/s / 8 x 2 = 720 GB/s (links and rate from Intel's Xeon 6 HPC deck; 20-lane width is the UPI standard, not re-verified).
+- AMD xGMI: 4 links x 16 lanes x 32 Gbps / 8 x 2 = 512 GB/s (links and rate from AMD's 9005 architecture overview; 16-lane width not re-verified; some 2P designs use 3 links).
+
+**vLLM CPU backend** (docs.vllm.ai/en/stable/getting_started/installation/cpu): each NUMA node is one TP/PP rank;
+a rank's weight shard + `VLLM_CPU_KVCACHE_SPACE` must fit one NUMA node's memory (else the worker is killed).
+Not confirmed: whether the bf16 GEMM path uses AVX-512 BF16 without AMX. The prefill ceiling may be optimistic.
+
+Sources: [Intel 6980P](https://www.intel.com/content/www/us/en/products/sku/240777.html),
+[Intel 6960P](https://www.intel.com/content/www/us/en/products/sku/240775.html),
+[Intel Xeon 6 HPC deck](https://cdrdv2-public.intel.com/852810/HPC-and-AI-Workloads-with-Intel-Xeon-6-Processors.pdf),
+[Intel 6972P ARK (3 TB)](https://ark.intel.com/content/www/us/en/ark/products/240785/intel-xeon-6972p-processor-480m-cache-2-40-ghz.html),
+[AMD 9005 datasheet](https://www.amd.com/content/dam/amd/en/documents/epyc-business-docs/datasheets/amd-epyc-9005-series-processor-datasheet.pdf),
+[AMD 9005 architecture overview](https://www.amd.com/content/dam/amd/en/documents/epyc-technical-docs/user-guides/58462_amd-epyc-9005-tg-architecture-overview.pdf),
+[Supermicro EPYC table](https://www.supermicro.com/en/support/resources/cpu-amd-epyc-9005-9004-7003).

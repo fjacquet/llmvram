@@ -16,7 +16,7 @@ import { SequenceLengthInput } from '@components/inputs/SequenceLengthInput'
 import { ShardingStrategySelector } from '@components/inputs/ShardingStrategySelector'
 import { TrainingPanel } from '@components/inputs/TrainingPanel'
 import { TTFTTargetInput } from '@components/inputs/TTFTTargetInput'
-import { isRackGPU } from '@engines/config-rules'
+import { isRackGPU, isServerCPU } from '@engines/config-rules'
 import { FRAMEWORK_PRESETS } from '@engines/frameworks'
 import { useUIStore } from '@store/uiStore'
 import { useEffect, useRef, useState } from 'react'
@@ -118,8 +118,9 @@ export function InputPanel() {
                   <InterNodeFabricSelector />
                 )}
                 {!isSizing && <InterconnectSelector />}
-                {selectedGPU && !isSizing && <OffloadingPanel />}
-                {selectedGPU && <KVTierPanel />}
+                {/* A CPU's RAM is the only tier (R18): no host offload to configure */}
+                {selectedGPU && !isSizing && !isServerCPU(selectedGPU) && <OffloadingPanel />}
+                {selectedGPU && !isServerCPU(selectedGPU) && <KVTierPanel />}
               </>
             )}
           </div>

@@ -2157,3 +2157,45 @@ describe('looped models (loop)', () => {
     expect(run(looped).expected.tokensPerSecond.toNumber()).toBeLessThanOrEqual(floor + 1e-9)
   })
 })
+
+describe('estimatePerformance - server CPU is ceiling-only (ADR 0014)', () => {
+  const cpuSocket: GPU = {
+    id: 'test-cpu-socket',
+    name: 'Test CPU socket',
+    manufacturer: 'intel',
+    vram_gb: 3072,
+    memory_bandwidth_gbps: 844.8,
+    memory_type: 'MRDIMM',
+    bus_width: 0,
+    fp16_tflops: 32.8,
+    interconnect: 'upi',
+    tier: 'server-cpu',
+    max_gpus_per_node: 2,
+  }
+  const input = {
+    model: llama3_8b,
+    quantization: 'bf16' as const,
+    sequenceLength: 2048,
+    batchSize: 1,
+  }
+
+  it('expected equals the ceiling: no GPU-calibrated efficiency is applied', () => {
+    const r = estimatePerformance({ ...input, gpu: cpuSocket })
+    expect(r.ceilingOnly).toBe(true)
+    expect(r.expected.tokensPerSecond.eq(r.tokensPerSecond)).toBe(true)
+    expect(r.expected.timeToFirstToken.eq(r.timeToFirstToken)).toBe(true)
+    expect(r.expected.prefillSeconds?.eq(r.prefillSeconds ?? -1)).toBe(true)
+  })
+
+  it('a GPU is unchanged: expected is the ceiling x decodeEfficiency(batch)', () => {
+    const r = estimatePerformance({ ...input, gpu: h100_80gb_sxm })
+    expect(r.ceilingOnly).toBe(false)
+    expect(r.expected.tokensPerSecond.lt(r.tokensPerSecond)).toBe(true)
+    expect(r.expected.timeToFirstToken.gt(r.timeToFirstToken)).toBe(true)
+  })
+
+  it('decode is bandwidth over bytes: a CPU socket at 844.8 GB/s is memory-bound', () => {
+    const r = estimatePerformance({ ...input, gpu: cpuSocket })
+    expect(r.bottleneck).toBe('memory')
+  })
+})

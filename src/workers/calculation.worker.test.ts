@@ -78,6 +78,13 @@ describe('calculation worker round trip', () => {
     )
   })
 
+  it('carries ceilingOnly through the worker for a server CPU', async () => {
+    const cpu = await roundTrip({ ...h100, tier: 'server-cpu', fp8_tflops: undefined })
+    expect(cpu.ceilingOnly).toBe(true)
+    expect(cpu.expected.tokensPerSecond.equals(cpu.tokensPerSecond)).toBe(true)
+    expect((await roundTrip(h100)).ceilingOnly).toBe(false)
+  })
+
   it('keeps a null expected prefill null (GPU without FLOPS data)', async () => {
     const roundTripped = await roundTrip({
       ...h100,
