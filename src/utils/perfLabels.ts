@@ -8,3 +8,6 @@ export function firstTokenLabel(batchSize: number): string {
     ? `Prefill per request (amortized over batch ${batchSize})`
     : 'Time to first token'
 }
+
+/** Shown instead of "Theoretical ceiling" for a server CPU: the figure above it IS the ceiling (ADR 0014) */
+export const CEILING_ONLY_NOTE = 'Ceiling only: no vLLM CPU calibration yet'

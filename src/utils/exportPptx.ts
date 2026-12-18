@@ -512,9 +512,13 @@ export async function exportPptx(params: ExportPptxParams): Promise<void> {
   })
 
   const { expected } = performance
-  const decodeCeiling = `(ceiling ${performance.tokensPerSecond.toFixed(1)})`
+  const decodeCeiling = performance.ceilingOnly
+    ? '(ceiling only)'
+    : `(ceiling ${performance.tokensPerSecond.toFixed(1)})`
   const withCeiling = (exp: Decimal, ceil: Decimal) =>
-    `${formatDuration(exp)} (ceiling ${formatDuration(ceil)})`
+    performance.ceilingOnly
+      ? `${formatDuration(exp)} (ceiling only)`
+      : `${formatDuration(exp)} (ceiling ${formatDuration(ceil)})`
   const ttftLabel = withCeiling(expected.timeToFirstToken, performance.timeToFirstToken)
   const prefillValue =
     expected.prefillSeconds && performance.prefillSeconds

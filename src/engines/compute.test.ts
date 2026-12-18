@@ -99,3 +99,10 @@ describe('PREFILL_MFU_BY_PRECISION', () => {
     expect(PREFILL_MFU_BY_PRECISION.fp8.toNumber()).toBe(0.45)
   })
 })
+
+describe('a server CPU computes every format at the 16-bit AVX-512 rate', () => {
+  const cpu = { ...h100, tier: 'server-cpu' as const, fp8_tflops: undefined, fp4_tflops: undefined }
+  it.each(['fp8', 'nvfp4', 'mxfp4', 'int4'] as const)('%s runs at fp16', (format) => {
+    expect(linearComputeRate(cpu, format)).toEqual({ precision: 'fp16', tflops: 989 })
+  })
+})

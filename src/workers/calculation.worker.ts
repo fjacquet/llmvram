@@ -86,6 +86,7 @@ interface CalculationSuccessResponse {
       isMemoryBound: boolean
       bottleneck: 'compute' | 'memory' | 'balanced'
       offloadSlowdown: number | null
+      ceilingOnly: boolean
       expected: {
         tokensPerSecond: string
         timeToFirstToken: string
@@ -321,6 +322,7 @@ self.onmessage = (event: MessageEvent<WorkerMessage>) => {
             isMemoryBound: performance.isMemoryBound,
             bottleneck: performance.bottleneck,
             offloadSlowdown: performance.offloadSlowdown,
+            ceilingOnly: performance.ceilingOnly,
             expected: {
               tokensPerSecond: performance.expected.tokensPerSecond.toString(),
               timeToFirstToken: performance.expected.timeToFirstToken.toString(),

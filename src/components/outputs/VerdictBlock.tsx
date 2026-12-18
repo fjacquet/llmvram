@@ -4,7 +4,7 @@ import { burstTTFT } from '@engines/ttft'
 import type { ClassPrefill, PerformanceEstimate } from '@engines/types'
 import { formatDuration } from '@utils/formatDuration'
 import { formatTokensShort, mixLabel, targetLine } from '@utils/formatTTFT'
-import { firstTokenLabel } from '@utils/perfLabels'
+import { CEILING_ONLY_NOTE, firstTokenLabel } from '@utils/perfLabels'
 import type { ReactNode } from 'react'
 
 interface VerdictBlockProps {
@@ -56,7 +56,9 @@ export function VerdictBlock({
             {performance.expected.tokensPerSecond.toFixed(1)} tokens/sec
           </dd>
           <dd className="text-xs text-gray-500 dark:text-gray-400">
-            Theoretical ceiling: {performance.tokensPerSecond.toFixed(1)} tokens/sec
+            {performance.ceilingOnly
+              ? CEILING_ONLY_NOTE
+              : `Theoretical ceiling: ${performance.tokensPerSecond.toFixed(1)} tokens/sec`}
           </dd>
         </div>
         <div>
@@ -67,7 +69,9 @@ export function VerdictBlock({
             {formatDuration(performance.expected.timeToFirstToken)}
           </dd>
           <dd className="text-xs text-gray-500 dark:text-gray-400">
-            Theoretical ceiling: {formatDuration(performance.timeToFirstToken)}
+            {performance.ceilingOnly
+              ? CEILING_ONLY_NOTE
+              : `Theoretical ceiling: ${formatDuration(performance.timeToFirstToken)}`}
           </dd>
         </div>
         <div>

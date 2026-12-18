@@ -9,7 +9,7 @@ import {
   ttftLine,
   worstCaseLabel,
 } from '@utils/formatTTFT'
-import { firstTokenLabel } from '@utils/perfLabels'
+import { CEILING_ONLY_NOTE, firstTokenLabel } from '@utils/perfLabels'
 import type { ReactNode } from 'react'
 
 interface PerformanceSectionProps {
@@ -55,7 +55,9 @@ export function PerformanceSection({
             {performance.expected.tokensPerSecond.toFixed(1)} tokens/sec
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Theoretical ceiling: {performance.tokensPerSecond.toFixed(1)} tokens/sec
+            {performance.ceilingOnly
+              ? CEILING_ONLY_NOTE
+              : `Theoretical ceiling: ${performance.tokensPerSecond.toFixed(1)} tokens/sec`}
           </p>
         </div>
         <div>
@@ -66,7 +68,9 @@ export function PerformanceSection({
             {formatDuration(performance.expected.timeToFirstToken)}
           </p>
           <p className="text-xs text-gray-500 dark:text-gray-400">
-            Theoretical ceiling: {formatDuration(performance.timeToFirstToken)}
+            {performance.ceilingOnly
+              ? CEILING_ONLY_NOTE
+              : `Theoretical ceiling: ${formatDuration(performance.timeToFirstToken)}`}
           </p>
           {performance.prefillEstimateDegraded && (
             <p className="text-xs text-gray-500 dark:text-gray-400">

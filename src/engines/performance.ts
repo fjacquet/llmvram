@@ -477,6 +477,8 @@ export function estimatePerformance(params: PerformanceParams): PerformanceEstim
     timeToFirstToken = new Decimal(1).div(ttftTokensPerSecond.mul(0.5)).add(hopSeconds)
   }
 
+  // The efficiencies are medians of vLLM GPU runs: they do not describe a CPU (ADR 0014)
+  const ceilingOnly = gpu.tier === 'server-cpu'
   return {
     tokensPerSecond,
     timeToFirstToken,
@@ -488,14 +490,17 @@ export function estimatePerformance(params: PerformanceParams): PerformanceEstim
     bottleneck,
     offloadSlowdown,
     // One multiplication / division at the output: the roofline above stays the ceiling
-    expected: {
-      // Expected ITL (batch / tok/s) never drops below the per-layer launch floor
-      tokensPerSecond: Decimal.min(
-        tokensPerSecond.mul(decodeEfficiency(batchSize)),
-        new Decimal(batchSize).div(visits * DECODE_LAYER_FLOOR_SECONDS),
-      ),
-      timeToFirstToken: timeToFirstToken.div(PREFILL_EFFICIENCY),
-      prefillSeconds: prefillSeconds?.div(PREFILL_EFFICIENCY) ?? null,
-    },
+    ceilingOnly,
+    expected: ceilingOnly
+      ? { tokensPerSecond, timeToFirstToken, prefillSeconds }
+      : {
+          // Expected ITL (batch / tok/s) never drops below the per-layer launch floor
+          tokensPerSecond: Decimal.min(
+            tokensPerSecond.mul(decodeEfficiency(batchSize)),
+            new Decimal(batchSize).div(visits * DECODE_LAYER_FLOOR_SECONDS),
+          ),
+          timeToFirstToken: timeToFirstToken.div(PREFILL_EFFICIENCY),
+          prefillSeconds: prefillSeconds?.div(PREFILL_EFFICIENCY) ?? null,
+        },
   }
 }

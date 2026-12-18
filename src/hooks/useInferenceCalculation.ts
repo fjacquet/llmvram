@@ -83,6 +83,7 @@ export function reconstructPerformanceEstimate(serialized: {
   isMemoryBound: boolean
   bottleneck: 'compute' | 'memory' | 'balanced'
   offloadSlowdown: number | null
+  ceilingOnly: boolean
   expected: { tokensPerSecond: string; timeToFirstToken: string; prefillSeconds: string | null }
 }): PerformanceEstimate {
   return {
@@ -96,6 +97,7 @@ export function reconstructPerformanceEstimate(serialized: {
     isMemoryBound: serialized.isMemoryBound,
     bottleneck: serialized.bottleneck,
     offloadSlowdown: serialized.offloadSlowdown,
+    ceilingOnly: serialized.ceilingOnly,
     expected: {
       tokensPerSecond: new Decimal(serialized.expected.tokensPerSecond),
       timeToFirstToken: new Decimal(serialized.expected.timeToFirstToken),
