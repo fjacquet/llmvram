@@ -178,6 +178,7 @@ describe('Model Database Validation', () => {
       // key of index_head_dim 128 / ratio = 3 x 64 + 128. Second source: the card's "890 bytes per
       // token" = 1280 main x 0.5625 (FP4 + one E4M3 scale per 16) + 320 indexer x 0.53 (MXFP4 68/128)
       'deepseek-ai-deepseek-v4.1-flash-1017': 1600, // 768 + 512 + 320
+      'deepseek-ai-deepseek-v4.1-flash-1214': 1600, // config.json identical to -1017 (diffed 2026-12-17)
       'moonshotai-kimi-k2-thinking': 35136,
       'moonshotai-kimi-k2-instruct': 35136,
       'moonshotai-kimi-k2.5': 35136,
@@ -196,6 +197,8 @@ describe('Model Database Validation', () => {
       // MLA (cache = kv_lora_rank 512 + qk_rope_head_dim 64); card: "63 KDA + 9 Gated MLA (7:1)";
       // config.json g_proj only on layers 7, 15, ..., 71
       'inclusionai-ling-3.1-flash-1019': 5184,
+      'inclusionai-ling-3.2-flash': 5184, // text_config identical to 3.1-1019 in every attention field (diffed 2026-12-17)
+      'openbmb-minicpm5-15b-a2.5b': 14336, // 28 full-attention layers x 2 x 2 kv x 128 (vLLM minicpm5_moe model.py: kv_heads = num_key_value_heads, head_dim = config, no window); card: 28 layers, 32 Q / 2 KV heads
       'liquidai-lfm2.5-2.6b': 8192, // GQA: 8 of 30 layers x (8 kv heads x 64 head_dim x 2)
       'qwen-qwen3.8-27b': 32768, // GQA: 16 of 64 layers x (4 kv heads x 256 head_dim x 2)
       'qwen-qwen3.8-2.4t-a95b': 47104, // GQA: 23 of 92 layers x 2048
@@ -285,6 +288,7 @@ describe('Model Database Validation', () => {
       // 40 backbone layers, each builds its own DeepseekV4SWACache (attention.py swa_cache_layer),
       // config sliding_window 128, head_dim 512. Bounded replay changes persistence, not memory
       'deepseek-ai-deepseek-v4.1-flash-1017': [20480, 128],
+      'deepseek-ai-deepseek-v4.1-flash-1214': [20480, 128], // same config as -1017
       'google-gemma-3-1b': [11264, 512], // 22 local x 1 kv x 256 x 2
       'google-gemma-3-4b': [59392, 1024], // 29 local x 4 kv x 256 x 2
       'google-gemma-3-12b': [163840, 1024], // 40 local x 8 kv x 256 x 2
@@ -320,6 +324,7 @@ describe('Model Database Validation', () => {
       'inclusionai-ling-3.0-flash',
       'inclusionai-ling-3.0-tiny',
       'inclusionai-ling-3.1-flash-1019',
+      'inclusionai-ling-3.2-flash',
       'mistralai-mistral-large-3-675b',
       'mistralai-mistral-large-4-1t-a52b',
       'mistralai-mistral-small-4-119b',
@@ -374,6 +379,7 @@ describe('Model Database Validation', () => {
       // chunk_kda recurrent state, same layer split. fp32 recurrent is charged (same for K3 above):
       // bailing_moe_v3.py get_state_dtype never passes mamba_ssm_cache_dtype, so auto = fp32
       'inclusionai-ling-3.1-flash-1019': 273530880,
+      'inclusionai-ling-3.2-flash': 273530880, // same KDA layout as 3.1-1019
       // mamba2: conv (heads*head_dim + 2*8*128) x 3 bf16, recurrent heads x head_dim x 128 fp32
       'nvidia-nemotron-3-nano-30b-a3b': 49082368, // 23 mamba layers
       'nvidia-nemotron-3-nano-4b': 83801088, // 21 layers, 96 x 80
@@ -658,6 +664,8 @@ const PUBLISHER_COUNTRY: Record<string, string> = {
   'meta-llama': 'US',
   // inclusionAI is Ant Group's lab; Ant Group, Hangzhou (https://www.businesswire.com/news/home/20260215551663/en/Ant-Group-Releases-Ling-2.5-1T-and-Ring-2.5-1T-Evolving-Its-Open-Source-AI-Model-Family, dateline Hangzhou)
   inclusionAI: 'CN',
+  // OpenBMB is backed by ModelBest Inc. (Tsinghua NLP spin-off), Haidian District, Beijing (https://modelbest.cn/en)
+  openbmb: 'CN',
   // MiniMax Group Inc. 2025 annual report (HKEX): PRC headquarters Xuhui District, Shanghai
   // (registered office is the Cayman Islands; the operating headquarters is used)
   MiniMaxAI: 'CN',

@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Intel GPU D270 160GB (Crescent Island), preliminary: still in customer sampling, GA expected 2027. 160 GB LPDDR5X at 1.5 TB/s, 1.3 PFLOPS FP8 (Intel's figures as reported by the press), 350 W, PCIe 5.0 only (no scale-up fabric), up to 8 per node. Intel has not published FP16, so it is derived as FP8 / 2 (650 TFLOPS); no FP4 or FP32 figure. The 480 GB ODM variant is not listed (no partner SKU). Update when Intel publishes the datasheet.
+- DeepSeek V4.1 Flash (1214), a new snapshot of V4.1 Flash. `config.json` is byte-identical to the 1017 snapshot (diffed), so the KV, sliding-window and compressed-attention values carry over. Weights measured for native MXFP4 (475.25 GiB). No NVIDIA NVFP4 checkpoint exists yet, so no NVFP4 reference; the only NVFP4 repo is a community one.
+- Ling 3.2 Flash (572.6B safetensors total, 560B on the card, 25B active). Native multimodal wrapper (`BailingMoeV3VLForConditionalGeneration`, in-tree in vLLM) around the same text backbone as Ling 3.1 Flash: every attention and linear-attention field in `text_config` matches 3.1-1019 (diffed), so its KV and recurrent-state values carry over. Weights measured for native FP8 (535.22 GiB). `context_length` stays at the config's 262144; the card's 1M window needs a YaRN override. No GGUF or NVIDIA NVFP4 checkpoint exists yet.
+- MiniCPM5 15B A2.5B (15B total, 2.5B active, 524288 context). In-tree vLLM class (`minicpm5_moe`). 28 full-attention layers, 2 KV heads x 128; the output gate does not touch the cache. Weights measured for bf16, official GPTQ and bartowski GGUF. No NVIDIA NVFP4 or RedHatAI reference exists, so none is recorded.
+- Not added: Mistral NemoChonk previews (no vLLM class, restrictive license), Perplexity Hydra 1 Flash (fine-tune of GLM 5.3 Flash, already skipped), Nemotron 3.5 Decision (scoring model, not a chat model).
 
 ## [2.5.0] - 2026-12-12
 

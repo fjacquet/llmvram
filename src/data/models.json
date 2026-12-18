@@ -361,6 +361,58 @@
     }
   },
   {
+    "id": "deepseek-ai-deepseek-v4.1-flash-1214",
+    "name": "DeepSeek V4.1 Flash (1214)",
+    "architecture": "moe",
+    "num_parameters_billion": 763.2,
+    "hidden_size": 5120,
+    "num_hidden_layers": 40,
+    "num_attention_heads": 64,
+    "num_kv_heads": 1,
+    "intermediate_size": 2304,
+    "num_experts": 384,
+    "num_experts_per_token": 6,
+    "context_length": 1048576,
+    "license": "MIT",
+    "hf_url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "kv_cache_elements_per_token": 1600,
+    "kv_sliding_elements_per_token": 20480,
+    "kv_sliding_window": 128,
+    "active_parameters_billion": 16,
+    "weight_refs": {
+      "mxfp4": {
+        "repo": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+        "gib": 475.25,
+        "high_precision": {
+          "params_b": 2.019,
+          "gib": 3.84
+        }
+      }
+    },
+    "origin_country": "CN",
+    "num_sliding_attention_layers": 2,
+    "head_dim": 512,
+    "compressed_attention": {
+      "topk": 512,
+      "indexer_heads": 32,
+      "indexer_head_dim": 128,
+      "classes": [
+        {
+          "layers": 18,
+          "ratio": 2,
+          "indexed": true,
+          "indexer_layers": 3
+        },
+        {
+          "layers": 20,
+          "ratio": 1,
+          "indexed": true,
+          "indexer_layers": 5
+        }
+      ]
+    }
+  },
+  {
     "id": "mistralai-devstral-2-123b",
     "name": "Devstral 2 123B",
     "architecture": "dense",
@@ -2502,6 +2554,40 @@
     "decode_head_dim": 544
   },
   {
+    "id": "inclusionai-ling-3.2-flash",
+    "name": "Ling 3.2 Flash",
+    "architecture": "moe",
+    "num_parameters_billion": 572.6,
+    "hidden_size": 4096,
+    "num_hidden_layers": 72,
+    "num_attention_heads": 64,
+    "num_kv_heads": 64,
+    "intermediate_size": 10240,
+    "num_experts": 512,
+    "num_experts_per_token": 8,
+    "context_length": 262144,
+    "license": "MIT",
+    "hf_url": "https://huggingface.co/inclusionAI/Ling-3.2-flash",
+    "kv_cache_elements_per_token": 5184,
+    "linear_state_bytes_per_session": 273530880,
+    "use_mla": true,
+    "active_parameters_billion": 25,
+    "weight_refs": {
+      "fp8": {
+        "repo": "inclusionAI/Ling-3.2-flash",
+        "gib": 535.22,
+        "high_precision": {
+          "params_b": 1.944,
+          "gib": 3.62
+        }
+      }
+    },
+    "origin_country": "CN",
+    "num_full_attention_layers": 9,
+    "head_dim": 160,
+    "decode_head_dim": 544
+  },
+  {
     "id": "meta-llama-llama-4-maverick",
     "name": "Llama 4 Maverick 17B 128E",
     "architecture": "moe",
@@ -2764,6 +2850,84 @@
       }
     },
     "origin_country": "FR"
+  },
+  {
+    "id": "openbmb-minicpm5-15b-a2.5b",
+    "name": "MiniCPM5 15B A2.5B",
+    "architecture": "moe",
+    "num_parameters_billion": 15,
+    "hidden_size": 2048,
+    "num_hidden_layers": 28,
+    "num_attention_heads": 32,
+    "num_kv_heads": 2,
+    "intermediate_size": 8192,
+    "num_experts": 160,
+    "num_experts_per_token": 16,
+    "context_length": 524288,
+    "license": "Apache-2.0",
+    "hf_url": "https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B",
+    "active_parameters_billion": 2.5,
+    "kv_cache_elements_per_token": 14336,
+    "origin_country": "CN",
+    "head_dim": 128,
+    "weight_refs": {
+      "bf16": {
+        "repo": "openbmb/MiniCPM5-15B-A2.5B",
+        "gib": 27.95
+      },
+      "gptq": {
+        "repo": "openbmb/MiniCPM5-15B-A2.5B-GPTQ",
+        "gib": 8.01,
+        "high_precision": {
+          "params_b": 0.544,
+          "gib": 1.01
+        }
+      },
+      "gguf-q8_0": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 14.87
+      },
+      "gguf-q6_k": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 12.42
+      },
+      "gguf-q5_k_m": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 10.84
+      },
+      "gguf-q5_k_s": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 10.13
+      },
+      "gguf-q4_k_m": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 9.1
+      },
+      "gguf-q4_k_s": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 8.49
+      },
+      "gguf-q4_0": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 8.05
+      },
+      "gguf-q3_k_l": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 7.46
+      },
+      "gguf-q3_k_m": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 7
+      },
+      "gguf-q3_k_s": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 6.52
+      },
+      "gguf-q2_k": {
+        "repo": "bartowski/MiniCPM5-15B-A2.5B-GGUF",
+        "gib": 5.6
+      }
+    }
   },
   {
     "id": "minimax-m2.1",
