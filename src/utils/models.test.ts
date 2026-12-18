@@ -1,6 +1,6 @@
 import modelsData from '@data/models.json'
 import { BYTES_PER_PARAMETER } from '@engines/constants'
-import { calculateInferenceVRAM } from '@engines/inference'
+import { calculateInferenceVRAM, splitMoEParams } from '@engines/inference'
 import { describe, expect, it } from 'vitest'
 import { type Model, ModelSchema, validateModels } from './schemas'
 
@@ -226,7 +226,7 @@ describe('Model Database Validation', () => {
       // Sparse MQA (Mistral 5 NemoChonk): params.json hybrid_layer_pattern has 8 / 12 '*' blocks, 1 kv
       // head x head_dim 256, K and V each 256 (vLLM PR #75326 sparse_mqa_fp8_cache.py: 528 B row =
       // K 256 + V 256 fp8 + 4 fp32 scales). Second source: the PR recipes' B300 KV capacities
-      // (Nano 32M tokens on 1 GPU; Flash 20.8M TP4, 13.3M TP2) back-solve to within 10% (2026-12-18)
+      // (Nano 32M tokens on 1 GPU; Flash 20.8M TP4, 13.3M TP2) back-solve to 0.91 / 0.99 / 1.01 of the figure (2026-12-18); H200 points are a known gap
       'mistralai-nemochonk-nano-95b-a7b-preview': 4096, // 8 x 2 x 1 x 256
       'mistralai-nemochonk-flash-422b-a24b-preview': 6144, // 12 x 2 x 1 x 256
       'mistralai-magistral-small-2507': 81920, // 40 x 8 kv x head_dim 128 (not 160) x 2
@@ -542,13 +542,36 @@ describe('Model Database Validation', () => {
     expect(nano?.num_hidden_layers).toBe(40)
     expect(nano?.num_full_attention_layers).toBe(8)
     expect(nano?.head_dim).toBe(256)
-    expect(nano?.num_parameters_billion).toBe(95.2) // card
-    expect(nano?.active_parameters_billion).toBe(6.7)
+    // Stored totals are the safetensors figures so measured bytes per parameter and the base split
+    // stay exact (Ling 3.1 / Mistral Large 4 precedent). Headers (U8 experts = 2 MXFP4 params per
+    // byte, scales excluded): Nano base 4.998 + routed 90.194 (= card 95.2) + MTP MoE layer 3.300 +
+    // vision 1.670 = 100.16; active = base incl. MTP and vision 6.747 + routed 93.415 x 10/512
+    // (card: 6.7B, text tower only)
+    expect(nano?.num_parameters_billion).toBe(100.16)
+    expect(nano?.active_parameters_billion).toBe(8.57)
     expect(flash?.num_hidden_layers).toBe(52)
     expect(flash?.num_full_attention_layers).toBe(12)
     expect(flash?.head_dim).toBe(256)
-    expect(flash?.num_parameters_billion).toBe(422.1) // card and PR recipe
-    expect(flash?.active_parameters_billion).toBe(24.1)
+    // Flash: base 16.360 + routed 405.874 (card 422.1) + MTP 11.540 + vision 1.697 = 435.47;
+    // active 18.323 + 417.148 x 10/512 (card: 24.1B)
+    expect(flash?.num_parameters_billion).toBe(435.47)
+    expect(flash?.active_parameters_billion).toBe(26.47)
+  })
+
+  it('splits Mistral 5 NemoChonk so the base holds its measured BF16 tensors', () => {
+    // Review 2026-12-18: card totals left vision and MTP out of the base, so the engine charged
+    // less base than the BF16 tensors in the checkpoint (EP memory, decode). Headers: routed experts
+    // 93.415 / 417.148B (main + MTP), base = the rest
+    for (const id of [
+      'mistralai-nemochonk-nano-95b-a7b-preview',
+      'mistralai-nemochonk-flash-422b-a24b-preview',
+    ]) {
+      const m = models.find((x) => x.id === id)
+      const split = m ? splitMoEParams(m) : null
+      const hp = m?.weight_refs?.mxfp4?.high_precision?.params_b ?? 0
+      expect(split?.baseB ?? 0, id).toBeGreaterThan(hp * 0.99)
+      expect(split?.baseB ?? 0, id).toBeLessThan(hp * 1.01)
+    }
   })
 
   it('stores the corrected Nemotron Ultra layer count (108, not 128)', () => {
