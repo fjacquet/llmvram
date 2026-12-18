@@ -53,6 +53,8 @@ const GPU_INTERCONNECTS = [
   'pcie-4',
   'pcie-5',
   'infinity-fabric',
+  'upi',
+  'xgmi',
   'unified',
 ] as const
 
@@ -132,7 +134,7 @@ export const GPUSchema = z.object({
   unified_memory: z.boolean().optional(),
 
   // Classification
-  tier: z.enum(['datacenter', 'consumer', 'apple-silicon']),
+  tier: z.enum(['datacenter', 'consumer', 'apple-silicon', 'server-cpu']),
 
   // Metadata (optional, for linking to spec sheets)
   spec_url: z.string().url().optional(),

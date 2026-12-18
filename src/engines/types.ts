@@ -143,6 +143,8 @@ export type InterconnectType =
   | 'nvlink-5'
   | 'nvlink-6'
   | 'infinity-fabric'
+  | 'upi'
+  | 'xgmi'
   | 'pcie-4'
   | 'pcie-5'
   | 'none'

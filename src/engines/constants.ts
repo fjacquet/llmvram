@@ -280,6 +280,25 @@ export const INTERCONNECT_SPECS: Record<InterconnectType, InterconnectSpec> = {
     // all-reduce is at least one hop. Single source.
     allreduceLatencyUs: 20,
   },
+  // CPU socket links (2P). Raw lane rate x lanes x links x 2 (bidirectional), protocol overhead
+  // ignored; lane widths are the UPI/xGMI standards, not re-verified (docs/gpu-specs-reference.md).
+  // Efficiency: the +0.05-per-doubling slope from the NVLink rows (0.89 at 600 GB/s):
+  // 0.89 + 0.05 * log2(720/600) = 0.90; 0.89 - 0.05 * log2(600/512) = 0.88. Derived, not measured.
+  // Latency: PCIe-class, a conservative stand-in for oneCCL/shared-memory all-reduce. Not measured.
+  upi: {
+    type: 'upi',
+    bandwidthGBps: 720, // Xeon 6900P: 6 links x 20 lanes x 24 GT/s / 8 x 2
+    recommendedMaxTPDegree: 2,
+    tpScalingEfficiency: 0.9,
+    allreduceLatencyUs: PCIE_ALLREDUCE_LATENCY_US,
+  },
+  xgmi: {
+    type: 'xgmi',
+    bandwidthGBps: 512, // EPYC 9005: 4 links x 16 lanes x 32 Gbps / 8 x 2
+    recommendedMaxTPDegree: 2,
+    tpScalingEfficiency: 0.88,
+    allreduceLatencyUs: PCIE_ALLREDUCE_LATENCY_US,
+  },
   'pcie-4': {
     type: 'pcie-4',
     bandwidthGBps: 64,
@@ -481,6 +500,8 @@ export const INTERCONNECT_LABELS: Partial<Record<string, string>> = {
   'nvlink-5': 'NVLink 5 — 1800 GB/s',
   'nvlink-6': 'NVLink 6 — 3000 GB/s',
   'infinity-fabric': 'Infinity Fabric — 1075 GB/s',
+  upi: 'UPI 2.0 (socket link) — 720 GB/s',
+  xgmi: 'xGMI (socket link) — 512 GB/s',
   'pcie-5': 'PCIe 5 — 128 GB/s',
   'pcie-4': 'PCIe 4 — 64 GB/s',
   unified: 'Unified Memory',
