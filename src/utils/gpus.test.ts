@@ -77,6 +77,8 @@ describe('GPU Database Validation', () => {
       'pcie-4',
       'pcie-5',
       'infinity-fabric',
+      'upi',
+      'xgmi',
       'unified',
       undefined,
     ]
@@ -342,8 +344,8 @@ describe('AMD Instinct MI350 / MI325 series', () => {
     }
   })
 
-  it('puts every AMD accelerator on Infinity Fabric', () => {
-    for (const gpu of gpusData.filter((g) => g.manufacturer === 'amd')) {
+  it('puts every AMD accelerator on Infinity Fabric (CPUs use xGMI)', () => {
+    for (const gpu of gpusData.filter((g) => g.manufacturer === 'amd' && g.tier !== 'server-cpu')) {
       expect(gpu.interconnect).toBe('infinity-fabric')
     }
   })
@@ -374,8 +376,46 @@ describe('GPU topology (v2 per-card audit, spec Section 3)', () => {
 
   // 29 after the v2 audit (H200 NVL split from H200 SXM), plus GB200 NVL72,
   // Vera Rubin NVL72, HGX Rubin NVL8, the Intel D270, M5 Ultra, M5 Max 32-core, M5 Pro and M6.
-  it('lists 37 GPUs (29 after the v2 audit, plus GB200 NVL72, two Rubin rows, the D270 and four Apple rows)', () => {
-    expect(gpus).toHaveLength(37)
+  it('lists 42 GPUs (29 after the v2 audit, plus GB200 NVL72, two Rubin rows, the D270, four Apple rows and five server CPUs)', () => {
+    expect(gpus).toHaveLength(42)
+  })
+
+  describe('server CPU sockets (AVX-512, ADR 0014)', () => {
+    // [id, manufacturer, channels, MT/s, link, RAM GB per socket]
+    const cpus = [
+      ['intel-xeon-6980p', 'intel', 12, 8800, 'upi', 3072],
+      ['intel-xeon-6960p', 'intel', 12, 8800, 'upi', 3072],
+      ['amd-epyc-9965', 'amd', 12, 6400, 'xgmi', 6144],
+      ['amd-epyc-9755', 'amd', 12, 6400, 'xgmi', 6144],
+      ['amd-epyc-9575f', 'amd', 12, 6400, 'xgmi', 6144],
+    ] as const
+
+    it.each(cpus)(
+      '%s: bandwidth is channels x MT/s x 8 B, one socket per machine slot',
+      (id, maker, ch, mts, link, ram) => {
+        const g = byId(id)
+        expect(g.manufacturer).toBe(maker)
+        expect(g.tier).toBe('server-cpu')
+        expect(g.memory_bandwidth_gbps).toBeCloseTo((ch * mts * 8) / 1000, 6)
+        expect(g.interconnect).toBe(link)
+        expect(g.vram_gb).toBe(ram)
+        expect(g.max_gpus_per_node).toBe(2)
+        expect(g.min_gpus_per_node).toBeUndefined()
+        expect(g.fp16_tflops).toBeGreaterThan(0)
+      },
+    )
+
+    it.each(cpus)('%s: no native fp8/fp4 path, no unified memory', (id) => {
+      const g = byId(id)
+      expect(g.fp8_tflops).toBeUndefined()
+      expect(g.fp4_tflops).toBeUndefined()
+      expect(g.unified_memory).toBeUndefined()
+    })
+
+    it('BF16 peak = cores x base GHz x 128 FLOPs/cycle (docs/gpu-specs-reference.md)', () => {
+      expect(byId('intel-xeon-6980p').fp16_tflops).toBeCloseTo((128 * 2.0 * 128) / 1000, 1)
+      expect(byId('amd-epyc-9965').fp16_tflops).toBeCloseTo((192 * 2.25 * 128) / 1000, 1)
+    })
   })
 
   it('H100 PCIe: PCIe 5 with a 2-card NVLink bridge at 600 GB/s, dense FP16 756', () => {
