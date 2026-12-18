@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Mistral 5 Nano 95B-A7B and Mistral 5 Flash 422B-A24B (NemoChonk Preview, 2026-12-17), held until vLLM PR #75326 merges (ADR 0011). These are hybrids of Gated DeltaProduct linear attention and sparse MQA (one KV head, head_dim 256, own indexer on every attention block, top-k 2048), with 512 experts and top-10 routing. They have 40 and 52 blocks: one per mixer, not the 72 / 92 pattern characters. KV, indexer (132 B per token per layer) and linear state (fp32 recurrent) come from the PR's vLLM code. The PR recipes' B300 KV capacities agree within 10%. Weights are measured for native MXFP4 (58.94 / 240.53 GiB), with the BF16 part from the safetensors headers.
+- Known gaps: vLLM defaults these models to an fp8 KV cache (`fp8_ds_mla`), so the default KV picker overstates KV about 2x until FP8 is chosen, and the fp8 scales (3%) are not charged. The recipes' H200 capacities come out 1.45-1.9x below the model, for a reason not yet found. The license (Mistral 5 Ecosystem Open-Weight License) needs a separate agreement for model-as-a-service use and for companies with revenue above $1B.
+
 ## [2.7.0] - 2026-12-18
 
 ### Added
