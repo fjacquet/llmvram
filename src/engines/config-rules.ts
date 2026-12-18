@@ -496,7 +496,7 @@ export const RULES: readonly Rule[] = [
       if (c.mode === 'inference' && c.offloadingEnabled) {
         out.push(fix('R18', 'offloadingEnabled', true, false, 'gpu', message))
       }
-      if (c.kvTier.tier === 'host-pcie' || c.kvTier.tier === 'host-grace') {
+      if (c.kvTier.tier !== 'none') {
         out.push(fix('R18', 'kvTier', c.kvTier, { ...c.kvTier, tier: 'none' }, 'gpu', message))
       }
       return out
@@ -781,6 +781,7 @@ export function isServerCPU(gpu: GPU | null): boolean {
 
 /** Machines split by mode: Sizing lists rack GPUs only, Inference/Training discrete servers only */
 export function gpuAllowed(mode: ConfigMode, gpu: GPU): boolean {
+  if (isServerCPU(gpu)) return mode === 'inference'
   return (mode === 'sizing') === isRackGPU(gpu)
 }
 
@@ -851,13 +852,14 @@ export function allowedOptions(
   const unified = gpu?.unified_memory === true
   // Sizing hides offloading, so a stale flag must not empty the tier list
   const offloadsKV = input.mode !== 'sizing' && input.offloadingEnabled && input.kvCacheOffload
-  const kvTiers: KVTierType[] = offloadsKV
-    ? ['none']
-    : KV_TIER_TYPES.filter((tier) => {
-        if (tier === 'host-grace') return !unified && graceLinkGBps(gpu?.id ?? '') !== null
-        if (tier === 'host-pcie') return !unified
-        return true
-      })
+  const kvTiers: KVTierType[] =
+    offloadsKV || isServerCPU(gpu)
+      ? ['none']
+      : KV_TIER_TYPES.filter((tier) => {
+          if (tier === 'host-grace') return !unified && graceLinkGBps(gpu?.id ?? '') !== null
+          if (tier === 'host-pcie') return !unified
+          return true
+        })
 
   const variants = gpu && gpu.max_gpus_per_node > 1 ? (gpu.interconnect_options ?? []) : []
 

@@ -1330,9 +1330,20 @@ describe('server CPU sockets (2026-12-18)', () => {
     expect(isServerCPU(null)).toBe(false)
   })
 
-  it('a CPU is offered in Inference and Training lists but never in Sizing', () => {
+  it('a CPU is offered in the Inference list only, never in Training or Sizing', () => {
     expect(gpuAllowed('inference', CPU)).toBe(true)
+    expect(gpuAllowed('training', CPU)).toBe(false)
     expect(gpuAllowed('sizing', CPU)).toBe(false)
+  })
+
+  it('R18 clears an NVMe or network KV tier too, and allowedOptions offers only none', () => {
+    for (const tier of ['local-nvme', 'network'] as const) {
+      const r = normalizeConfig(cfg({ kvTier: { ...DEFAULT_KV_TIER, tier } }), L70, CPU)
+      expect(r.config.kvTier.tier).toBe('none')
+      expect(ruleFixes(r, 'R18')).toHaveLength(1)
+    }
+    const input = { ...DEFAULT_RULE_CONFIG, mode: 'inference' as const }
+    expect(allowedOptions(input, L70, CPU).kvTiers).toEqual(['none'])
   })
 
   it('a CPU in a Sizing link is swapped for the first rack GPU, once', () => {
