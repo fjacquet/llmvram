@@ -88,6 +88,8 @@ export function GPUSelector() {
         return 'Consumer'
       case 'apple-silicon':
         return 'Apple'
+      case 'server-cpu':
+        return 'CPU'
       default:
         return ''
     }
