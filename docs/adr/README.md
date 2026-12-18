@@ -19,3 +19,4 @@ Proposed, Accepted or Superseded. Detailed designs live in
 | [0011](0011-vllm-reference-engine.md)                          | vLLM is the reference engine: memory, KV layout, TP degrees and calibration follow it                   | Accepted           |
 | [0012](0012-ttft-target-and-context-mix.md)                    | TTFT target under a burst and a context mix; mix-mean memory; per-user TTFT replaced by the queue       | Accepted           |
 | [0013](0013-looped-models.md)                                  | Looped models: layer visits scale weight reads, FLOPs, launch floor; KV per pass                        | Accepted           |
+| [0014](0014-cpus-as-machines-ceiling-only.md)                  | Server CPUs (Xeon 6, EPYC 9005) as per-socket machines; AVX-512 compute; ceiling-only speed             | Accepted           |

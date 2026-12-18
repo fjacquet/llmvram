@@ -101,8 +101,8 @@ export function GuidePage() {
             define a custom model with your own parameter count and architecture details.
           </li>
           <li>
-            <strong>Pick a GPU</strong> — Choose from 32 GPUs across NVIDIA, AMD, and Apple Silicon,
-            or enter custom hardware specs.
+            <strong>Pick a GPU</strong> — Choose from 42 GPUs across NVIDIA, AMD, Intel, Apple
+            Silicon and server CPUs, or enter custom hardware specs.
           </li>
           <li>
             <strong>Read the results</strong> — The right panel instantly shows whether the model
@@ -612,6 +612,12 @@ export function GuidePage() {
           FLOP ran at the GPU&apos;s peak. Expected = ceiling × the median efficiency of published
           vLLM runs (one ratio for decode, one for prefill; sources in ADR 0009), so expected is
           always slower. The comparison view and the exports show both figures too.
+        </P>
+        <P>
+          <strong>Server CPUs</strong> (Xeon 6, EPYC 9005, one row per socket) show the ceiling
+          only: the efficiencies come from vLLM GPU runs and do not describe a CPU. Decode is bound
+          by DRAM bandwidth; prefill by the AVX-512 BF16 peak. Both are theoretical peaks, so real
+          speed is lower. CPUs run inference only, from their own RAM (ADR 0014).
         </P>
 
         <SubHeading>Recommendations</SubHeading>
