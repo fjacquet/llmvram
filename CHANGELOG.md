@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-18
+
 ### Added
 
 - Intel GPU D270 160GB (Crescent Island), preliminary: still in customer sampling, GA expected 2027. 160 GB LPDDR5X at 1.5 TB/s, 1.3 PFLOPS FP8 (Intel's figures as reported by the press), 350 W, PCIe 5.0 only (no scale-up fabric), up to 8 per node. Intel has not published FP16, so it is derived as FP8 / 2 (650 TFLOPS); no FP4 or FP32 figure. The 480 GB ODM variant is not listed (no partner SKU). Update when Intel publishes the datasheet.
