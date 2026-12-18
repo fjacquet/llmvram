@@ -373,9 +373,9 @@ describe('GPU topology (v2 per-card audit, spec Section 3)', () => {
   }
 
   // 29 after the v2 audit (H200 NVL split from H200 SXM), plus GB200 NVL72,
-  // Vera Rubin NVL72 and HGX Rubin NVL8.
-  it('lists 32 GPUs (29 after the v2 audit, plus GB200 NVL72 and two Rubin rows)', () => {
-    expect(gpus).toHaveLength(32)
+  // Vera Rubin NVL72, HGX Rubin NVL8 and the Intel D270.
+  it('lists 33 GPUs (29 after the v2 audit, plus GB200 NVL72, two Rubin rows and the D270)', () => {
+    expect(gpus).toHaveLength(33)
   })
 
   it('H100 PCIe: PCIe 5 with a 2-card NVLink bridge at 600 GB/s, dense FP16 756', () => {
@@ -444,5 +444,21 @@ describe('GPU topology (v2 per-card audit, spec Section 3)', () => {
 
   it('no database GPU offers interconnect variants any more', () => {
     expect(gpus.filter((g) => g.interconnect_options !== undefined)).toEqual([])
+  })
+
+  it('lists the preliminary Intel D270 160GB with only published precisions', () => {
+    const gpu = gpusData.find((g) => g.id === 'intel-d270-160gb')
+    expect(gpu?.manufacturer).toBe('intel')
+    expect(gpu?.name).toContain('preliminary')
+    expect(gpu?.vram_gb).toBe(160)
+    expect(gpu?.memory_bandwidth_gbps).toBe(1500)
+    expect(gpu?.memory_type).toBe('LPDDR5X')
+    expect(gpu?.fp8_tflops).toBe(1300)
+    // Derived (FP8 / 2): Intel has not published FP16
+    expect(gpu?.fp16_tflops).toBe(650)
+    expect(gpu?.fp4_tflops).toBeUndefined()
+    expect(gpu?.interconnect).toBe('pcie-5')
+    expect(gpu?.max_gpus_per_node).toBe(8)
+    expect(gpu?.min_gpus_per_node).toBeUndefined()
   })
 })
