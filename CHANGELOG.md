@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-18
+
 ### Added
 
 - Server CPUs as machines, per socket (ADR 0014): Intel Xeon 6980P and 6960P, AMD EPYC 9965, 9755 and 9575F. Bandwidth is the theoretical DRAM peak (channels x MT/s x 8 B), RAM is the vendor maximum per socket, and `fp16_tflops` is the AVX-512 BF16 peak, derived and commented (AMX is not modelled). Dual-socket servers use the new `upi` and `xgmi` links. CPU rows are Inference-only (rule R18: no Training, no host offload tier, never listed in Sizing) and warn about NUMA (W11).
