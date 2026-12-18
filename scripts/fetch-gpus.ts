@@ -541,36 +541,26 @@ const GPUS: GPU[] = [
   },
 
   // Apple Silicon
+  // Apple publishes no TFLOPS. fp16 below is derived for the M5 generation, not published:
+  // GPU cores x 128 shaders x 2 x clock x 2 (FP16 = 2 x FP32), the formula behind HMC's
+  // M5 Ultra figure (80 cores, 1.62 GHz, 66.36). Clock 1.62 GHz (Notebookcheck, M5 Max 40-core;
+  // measured in an MLX run); the 32-core Max and Pro clocks are not stated, so 1.62 is assumed.
+  // M6: 1.735 GHz (Notebookcheck). Bandwidth and capacity are Apple's own figures.
   {
-    id: 'apple-m1-ultra',
-    name: 'Apple M1 Ultra',
+    id: 'apple-m5-ultra',
+    name: 'Apple M5 Ultra',
     manufacturer: 'apple',
-    vram_gb: 128,
-    memory_bandwidth_gbps: 800,
+    vram_gb: 512,
+    memory_bandwidth_gbps: 1200,
     memory_type: 'Unified',
     bus_width: 0,
-    fp16_tflops: 21,
+    fp16_tflops: 66.4,
     max_gpus_per_node: 1,
     tier: 'apple-silicon',
     interconnect: 'unified',
     unified_memory: true,
     spec_url:
-      'https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/',
-  },
-  {
-    id: 'apple-m2-ultra',
-    name: 'Apple M2 Ultra',
-    manufacturer: 'apple',
-    vram_gb: 192,
-    memory_bandwidth_gbps: 800,
-    memory_type: 'Unified',
-    bus_width: 0,
-    fp16_tflops: 27,
-    max_gpus_per_node: 1,
-    tier: 'apple-silicon',
-    interconnect: 'unified',
-    unified_memory: true,
-    spec_url: 'https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/',
+      'https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/',
   },
   {
     id: 'apple-m3-ultra',
@@ -589,8 +579,39 @@ const GPUS: GPU[] = [
       'https://www.apple.com/newsroom/2025/03/apple-reveals-m3-ultra-taking-apple-silicon-to-a-new-extreme/',
   },
   {
+    id: 'apple-m2-ultra',
+    name: 'Apple M2 Ultra',
+    manufacturer: 'apple',
+    vram_gb: 192,
+    memory_bandwidth_gbps: 800,
+    memory_type: 'Unified',
+    bus_width: 0,
+    fp16_tflops: 27,
+    max_gpus_per_node: 1,
+    tier: 'apple-silicon',
+    interconnect: 'unified',
+    unified_memory: true,
+    spec_url: 'https://www.apple.com/newsroom/2023/06/apple-introduces-m2-ultra/',
+  },
+  {
+    id: 'apple-m1-ultra',
+    name: 'Apple M1 Ultra',
+    manufacturer: 'apple',
+    vram_gb: 128,
+    memory_bandwidth_gbps: 800,
+    memory_type: 'Unified',
+    bus_width: 0,
+    fp16_tflops: 21,
+    max_gpus_per_node: 1,
+    tier: 'apple-silicon',
+    interconnect: 'unified',
+    unified_memory: true,
+    spec_url:
+      'https://www.apple.com/newsroom/2022/03/apple-unveils-m1-ultra-the-worlds-most-powerful-chip-for-a-personal-computer/',
+  },
+  {
     id: 'apple-m5-max',
-    name: 'Apple M5 Max',
+    name: 'Apple M5 Max (40-core GPU)',
     manufacturer: 'apple',
     vram_gb: 128,
     memory_bandwidth_gbps: 614,
@@ -603,6 +624,23 @@ const GPUS: GPU[] = [
     unified_memory: true,
     spec_url:
       'https://www.apple.com/newsroom/2026/03/apple-debuts-m5-pro-and-m5-max-to-supercharge-the-most-demanding-pro-workflows/',
+  },
+  // 32-core GPU variant: 460 GB/s, 36 GB base, up to 64 GB (Notebookcheck; Apple lists 48-128 GB only with the 40-core GPU).
+  {
+    id: 'apple-m5-max-32gpu',
+    name: 'Apple M5 Max (32-core GPU)',
+    manufacturer: 'apple',
+    vram_gb: 64,
+    memory_bandwidth_gbps: 460,
+    memory_type: 'Unified',
+    bus_width: 0,
+    fp16_tflops: 26.5,
+    max_gpus_per_node: 1,
+    tier: 'apple-silicon',
+    interconnect: 'unified',
+    unified_memory: true,
+    spec_url:
+      'https://www.apple.com/newsroom/2026/03/apple-introduces-macbook-pro-with-all-new-m5-pro-and-m5-max/',
   },
   {
     id: 'apple-m4-max',
@@ -666,6 +704,39 @@ const GPUS: GPU[] = [
     unified_memory: true,
     spec_url:
       'https://www.apple.com/newsroom/2021/10/introducing-m1-pro-and-m1-max-the-most-powerful-chips-apple-has-ever-built/',
+  },
+  {
+    id: 'apple-m5-pro',
+    name: 'Apple M5 Pro',
+    manufacturer: 'apple',
+    vram_gb: 64,
+    memory_bandwidth_gbps: 307,
+    memory_type: 'Unified',
+    bus_width: 0,
+    fp16_tflops: 16.6,
+    max_gpus_per_node: 1,
+    tier: 'apple-silicon',
+    interconnect: 'unified',
+    unified_memory: true,
+    spec_url:
+      'https://www.apple.com/newsroom/2026/03/apple-introduces-macbook-pro-with-all-new-m5-pro-and-m5-max/',
+  },
+  // Mac mini only; 153 GB/s with the 16 GB configuration, 170 GB/s at 24/32 GB.
+  {
+    id: 'apple-m6',
+    name: 'Apple M6',
+    manufacturer: 'apple',
+    vram_gb: 32,
+    memory_bandwidth_gbps: 170,
+    memory_type: 'Unified',
+    bus_width: 0,
+    fp16_tflops: 10.7,
+    max_gpus_per_node: 1,
+    tier: 'apple-silicon',
+    interconnect: 'unified',
+    unified_memory: true,
+    spec_url:
+      'https://www.apple.com/newsroom/2026/08/apple-introduces-m6-and-m5-ultra-for-a-big-leap-in-performance-and-ai-compute/',
   },
 ]
 

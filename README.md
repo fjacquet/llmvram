@@ -53,7 +53,7 @@ a PDF report or a PowerPoint deck.
 | **NVIDIA Consumer**   | RTX 5090, RTX 4090, RTX 3090, DGX Station (GB300 Desktop Superchip), DGX Spark (GB10)                                                                                                                       |
 | **AMD**               | MI355X, MI350X, MI325X, MI300X                                                                                                                                                                              |
 | **Intel**             | GPU D270 160GB (preliminary)                                                                                                                                                                                |
-| **Apple Silicon**     | M1/M2/M3 Ultra, M1/M2/M3/M4/M5 Max                                                                                                                                                                          |
+| **Apple Silicon**     | M1/M2/M3/M5 Ultra, M1/M2/M3/M4/M5 Max (M5 Max in 32- and 40-core GPU), M5 Pro, M6                                                                                                                           |
 
 Plus custom GPU input for any hardware.
 
