@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-19
+
 ### Added
 
 - Mistral 5 Nano 95B-A7B and Mistral 5 Flash 422B-A24B (NemoChonk Preview, 2026-12-17); vLLM supports them in-tree since PR #75326 (merged 2026-12-18, ADR 0011). These are hybrids of Gated DeltaProduct linear attention and sparse MQA (one KV head, head_dim 256, own indexer on every attention block, top-k 2048), with 512 experts and top-10 routing. They have 40 and 52 blocks: one per mixer, not the 72 / 92 pattern characters. KV, indexer (132 B per token per layer) and linear state (fp32 recurrent) come from the PR's vLLM code. The PR recipes' B300 KV capacities agree (predicted / published 0.91, 0.99, 1.01). Weights are measured for native MXFP4 (58.94 / 240.53 GiB), with the BF16 part from the safetensors headers. Stored totals are the checkpoint figures (100.16B / 435.47B, of which 8.57B / 26.47B are active), because the cards' 95.2B / 422.1B leave out the vision encoder and the MTP MoE layer that the weights include.
