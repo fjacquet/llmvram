@@ -4,6 +4,7 @@ import type { GPU, Model } from '@utils/schemas'
 import { validateGPUs, validateModels } from '@utils/schemas'
 import Decimal from 'decimal.js'
 import { describe, expect, it } from 'vitest'
+import { fitsInference } from './concurrency'
 import {
   BYTES_PER_GB,
   DECODE_EFFICIENCY_BANDS,
@@ -2197,5 +2198,44 @@ describe('estimatePerformance - server CPU is ceiling-only (ADR 0014)', () => {
   it('decode is bandwidth over bytes: a CPU socket at 844.8 GB/s is memory-bound', () => {
     const r = estimatePerformance({ ...input, gpu: cpuSocket })
     expect(r.bottleneck).toBe('memory')
+  })
+})
+
+describe('Mistral 5 NemoChonk Nano: sparse MQA with one KV head under TP', () => {
+  const nano = validateModels(modelsData).find(
+    (m) => m.id === 'mistralai-nemochonk-nano-95b-a7b-preview',
+  )
+  const h100 = validateGPUs(gpusData).find((g) => g.id === 'nvidia-h100-80gb-sxm')
+
+  it('keeps KV and indexer whole on every TP rank, splits only the linear state', () => {
+    // vLLM: one KV head replicates (max(1, 1 // 4)), the indexer spec has max_tp_shards=1,
+    // GDP state_shape divides heads by tp_size (PR #75326)
+    expect(nano).toBeDefined()
+    expect(h100).toBeDefined()
+    if (!nano || !h100) return
+    const single = calculateInferenceVRAM({
+      model: nano,
+      quantization: 'mxfp4',
+      sequenceLength: 8192,
+      batchSize: 1,
+      kvQuantization: 'fp8',
+    })
+    const multi = calculateMultiGPUVRAM(single, nano, h100.vram_gb, 4, 'tensor-parallel', h100)
+    const linear = single.linearState ?? new Decimal(0)
+    expect(linear.toNumber()).toBeGreaterThan(0)
+    const expected = single.kvCache.minus(linear).plus(linear.div(4))
+    expect(multi.perGPU.kvCache.toNumber()).toBeCloseTo(expected.toNumber(), 9)
+  })
+
+  it('fits one H100 80GB at 8K context with FP8 KV (card: runs on one H100)', () => {
+    if (!nano || !h100) throw new Error('fixtures missing')
+    const single = calculateInferenceVRAM({
+      model: nano,
+      quantization: 'mxfp4',
+      sequenceLength: 8192,
+      batchSize: 1,
+      kvQuantization: 'fp8',
+    })
+    expect(fitsInference(single.total.toNumber(), h100.vram_gb)).toBe(true)
   })
 })

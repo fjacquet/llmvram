@@ -1,6 +1,6 @@
 import modelsData from '@data/models.json'
 import { BYTES_PER_PARAMETER } from '@engines/constants'
-import { calculateInferenceVRAM } from '@engines/inference'
+import { calculateInferenceVRAM, splitMoEParams } from '@engines/inference'
 import { describe, expect, it } from 'vitest'
 import { type Model, ModelSchema, validateModels } from './schemas'
 
@@ -223,6 +223,12 @@ describe('Model Database Validation', () => {
       // caches 512 on its 9 NoPE owners, 35712; vLLM's allocation governs)
       'mistralai-mistral-large-4-1t-a52b': 36288,
       'mistralai-mistral-small-4-119b': 11520, // MLA: 36 x (kv_lora_rank 256 + rope 64)
+      // Sparse MQA (Mistral 5 NemoChonk): params.json hybrid_layer_pattern has 8 / 12 '*' blocks, 1 kv
+      // head x head_dim 256, K and V each 256 (vLLM PR #75326 sparse_mqa_fp8_cache.py: 528 B row =
+      // K 256 + V 256 fp8 + 4 fp32 scales). Second source: the PR recipes' B300 KV capacities
+      // (Nano 32M tokens on 1 GPU; Flash 20.8M TP4, 13.3M TP2) back-solve to 0.91 / 0.99 / 1.01 of the figure (2026-12-18); H200 points are a known gap
+      'mistralai-nemochonk-nano-95b-a7b-preview': 4096, // 8 x 2 x 1 x 256
+      'mistralai-nemochonk-flash-422b-a24b-preview': 6144, // 12 x 2 x 1 x 256
       'mistralai-magistral-small-2507': 81920, // 40 x 8 kv x head_dim 128 (not 160) x 2
       'mistralai-ministral-3-14b-reasoning': 81920, // same shape as Magistral
       // 64 attention layers of 162 (block_configs minus no_op/replace_with_linear) x 2 x 8 kv
@@ -363,6 +369,11 @@ describe('Model Database Validation', () => {
       // = 9 columns, bf16, one layer (ple_layer_ids [2]): 30 x 2146304 + 8192 x 9 x 2
       'qwen-qwen4-35b-a3b': 64536576,
       'qwen-qwen3.8-27b': 153944064, // 48 layers, 48 v-heads
+      // Gated DeltaProduct (Mistral 5 NemoChonk), vLLM PR #75326 gdp.py state_shape: conv over q plus
+      // num_householder 3 x (k + v), (kernel 4 - 1) columns bf16; recurrent v_heads x 64 x 128 fp32
+      // (mamba_ssm_cache_dtype auto -> float32). 'M' blocks of params.json hybrid_layer_pattern.
+      'mistralai-nemochonk-nano-95b-a7b-preview': 28409856, // 32 x (3 x 16896 x 2 + 24 x 64 x 128 x 4)
+      'mistralai-nemochonk-flash-422b-a24b-preview': 59187200, // 40 x (3 x 28160 x 2 + 40 x 64 x 128 x 4)
       'qwen-qwen3.8-2.4t-a95b': 587292672, // 69 layers, 128 v-heads
       // 2026-11-11: recurrent state re-pinned to fp32 (vLLM kda_state_dtype auto; model classes never override).
       // KDA: conv q,k,v 3 x heads x 128 x 3 bf16, recurrent heads x 128 x 128 fp32 (kda_state_dtype auto)
@@ -427,6 +438,11 @@ describe('Model Database Validation', () => {
       // vLLM kimi_k3 nvidia/dsa.py rejects freq != 1). vLLM kimi_k3/common/dsa_cache.py
       // indexer_cache_entry_bytes: head_dim + 4 = 132 B per token per layer (fp8 default)
       'moonshotai-kimi-k3.1-pro': [2048, 24 * 132, 32, 24],
+      // Mistral 5 NemoChonk: params.json dsa (topk 2048, n_heads 4 / 8, head_dim 128, fp8_indexer);
+      // sharing is 'full' on every attention block. vLLM PR #75326 indexer.py indexer_cache_row:
+      // 128 + 128 / 128 x 4 = 132 B per token per layer (the kernel pads heads to 32: compute only)
+      'mistralai-nemochonk-nano-95b-a7b-preview': [2048, 8 * 132, 4, 8],
+      'mistralai-nemochonk-flash-422b-a24b-preview': [2048, 12 * 132, 8, 12],
     }
     const actual = Object.fromEntries(
       models
@@ -444,11 +460,12 @@ describe('Model Database Validation', () => {
     expect(actual).toEqual(SPARSE)
   })
 
-  it('every DSA model is MLA', () => {
-    // The indexer rides in the KV total, divided by kvShards: vLLM's replication only under MLA
+  it('every DSA model replicates its KV across TP ranks (MLA or one KV head)', () => {
+    // The indexer rides in the KV total, divided by kvShards: right only where vLLM replicates the
+    // KV, under MLA or with one KV head (max(1, kv_heads // tp) = 1, Mistral 5 sparse MQA)
     const sparse = models.filter((m) => m.sparse_attention_topk !== undefined)
     expect(sparse.length).toBeGreaterThan(0)
-    for (const m of sparse) expect(m.use_mla, m.id).toBe(true)
+    for (const m of sparse) expect(m.use_mla === true || m.num_kv_heads === 1, m.id).toBe(true)
   })
 
   it('stores DeepSeek V4 at its published parameter counts (arXiv 2606.19348)', () => {
@@ -488,6 +505,8 @@ describe('Model Database Validation', () => {
       'mistralai-devstral-2-123b': 262144, // card: 256k
       'minimax-m2.1': 196608, // config max_position_embeddings
       'mistralai-mistral-large-4-1t-a52b': 1048576, // config max_position_embeddings, card: 1M
+      'mistralai-nemochonk-nano-95b-a7b-preview': 1048576, // params.json, card: 1M
+      'mistralai-nemochonk-flash-422b-a24b-preview': 1048576,
     }
     for (const [id, ctx] of Object.entries(CONTEXT)) {
       expect(modelsData.find((m) => m.id === id)?.context_length, id).toBe(ctx)
@@ -513,6 +532,46 @@ describe('Model Database Validation', () => {
     expect(ml4?.num_parameters_billion).toBe(1053.2)
     expect(ml4?.active_parameters_billion).toBe(52.3)
     expect(Object.keys(ml4?.weight_refs ?? {})).toEqual(expect.arrayContaining(['fp8', 'nvfp4']))
+  })
+
+  it('stores Mistral 5 NemoChonk at its block count and card figures', () => {
+    // vLLM PR #75326 parse_hybrid_layer_pattern: one block per mixer (M or *), the '-' / 'E' after it
+    // is that block's FFN, so 40 / 52 blocks, not the 72 / 92 pattern characters (unlike NemotronH)
+    const nano = modelsData.find((m) => m.id === 'mistralai-nemochonk-nano-95b-a7b-preview')
+    const flash = modelsData.find((m) => m.id === 'mistralai-nemochonk-flash-422b-a24b-preview')
+    expect(nano?.num_hidden_layers).toBe(40)
+    expect(nano?.num_full_attention_layers).toBe(8)
+    expect(nano?.head_dim).toBe(256)
+    // Stored totals are the safetensors figures so measured bytes per parameter and the base split
+    // stay exact (Ling 3.1 / Mistral Large 4 precedent). Headers (U8 experts = 2 MXFP4 params per
+    // byte, scales excluded): Nano base 4.998 + routed 90.194 (= card 95.2) + MTP MoE layer 3.300 +
+    // vision 1.670 = 100.16; active = base incl. MTP and vision 6.747 + routed 93.415 x 10/512
+    // (card: 6.7B, text tower only)
+    expect(nano?.num_parameters_billion).toBe(100.16)
+    expect(nano?.active_parameters_billion).toBe(8.57)
+    expect(flash?.num_hidden_layers).toBe(52)
+    expect(flash?.num_full_attention_layers).toBe(12)
+    expect(flash?.head_dim).toBe(256)
+    // Flash: base 16.360 + routed 405.874 (card 422.1) + MTP 11.540 + vision 1.697 = 435.47;
+    // active 18.323 + 417.148 x 10/512 (card: 24.1B)
+    expect(flash?.num_parameters_billion).toBe(435.47)
+    expect(flash?.active_parameters_billion).toBe(26.47)
+  })
+
+  it('splits Mistral 5 NemoChonk so the base holds its measured BF16 tensors', () => {
+    // Review 2026-12-18: card totals left vision and MTP out of the base, so the engine charged
+    // less base than the BF16 tensors in the checkpoint (EP memory, decode). Headers: routed experts
+    // 93.415 / 417.148B (main + MTP), base = the rest
+    for (const id of [
+      'mistralai-nemochonk-nano-95b-a7b-preview',
+      'mistralai-nemochonk-flash-422b-a24b-preview',
+    ]) {
+      const m = models.find((x) => x.id === id)
+      const split = m ? splitMoEParams(m) : null
+      const hp = m?.weight_refs?.mxfp4?.high_precision?.params_b ?? 0
+      expect(split?.baseB ?? 0, id).toBeGreaterThan(hp * 0.99)
+      expect(split?.baseB ?? 0, id).toBeLessThan(hp * 1.01)
+    }
   })
 
   it('stores the corrected Nemotron Ultra layer count (108, not 128)', () => {
