@@ -3280,6 +3280,78 @@
     "origin_country": "FR"
   },
   {
+    "id": "mistralai-nemochonk-flash-422b-a24b-preview",
+    "name": "Mistral 5 Flash 422B-A24B",
+    "architecture": "moe",
+    "num_parameters_billion": 435.47,
+    "hidden_size": 5632,
+    "num_hidden_layers": 52,
+    "num_attention_heads": 32,
+    "num_kv_heads": 1,
+    "intermediate_size": 7168,
+    "num_experts": 512,
+    "num_experts_per_token": 10,
+    "context_length": 1048576,
+    "license": "Mistral 5 Ecosystem Open-Weight License",
+    "hf_url": "https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview",
+    "active_parameters_billion": 26.47,
+    "kv_cache_elements_per_token": 6144,
+    "linear_state_bytes_per_session": 59187200,
+    "sparse_attention_topk": 2048,
+    "sparse_indexer_bytes_per_token": 1584,
+    "sparse_indexer_heads": 8,
+    "sparse_indexer_layers": 12,
+    "weight_refs": {
+      "mxfp4": {
+        "repo": "mistralai/NemoChonk-Flash-422B-A24B-Preview",
+        "gib": 240.53,
+        "high_precision": {
+          "params_b": 18.324,
+          "gib": 34.13
+        }
+      }
+    },
+    "origin_country": "FR",
+    "num_full_attention_layers": 12,
+    "head_dim": 256
+  },
+  {
+    "id": "mistralai-nemochonk-nano-95b-a7b-preview",
+    "name": "Mistral 5 Nano 95B-A7B",
+    "architecture": "moe",
+    "num_parameters_billion": 100.16,
+    "hidden_size": 3072,
+    "num_hidden_layers": 40,
+    "num_attention_heads": 16,
+    "num_kv_heads": 1,
+    "intermediate_size": 4096,
+    "num_experts": 512,
+    "num_experts_per_token": 10,
+    "context_length": 1048576,
+    "license": "Mistral 5 Ecosystem Open-Weight License",
+    "hf_url": "https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview",
+    "active_parameters_billion": 8.57,
+    "kv_cache_elements_per_token": 4096,
+    "linear_state_bytes_per_session": 28409856,
+    "sparse_attention_topk": 2048,
+    "sparse_indexer_bytes_per_token": 1056,
+    "sparse_indexer_heads": 4,
+    "sparse_indexer_layers": 8,
+    "weight_refs": {
+      "mxfp4": {
+        "repo": "mistralai/NemoChonk-Nano-95B-A7B-Preview",
+        "gib": 58.94,
+        "high_precision": {
+          "params_b": 6.788,
+          "gib": 12.72
+        }
+      }
+    },
+    "origin_country": "FR",
+    "num_full_attention_layers": 8,
+    "head_dim": 256
+  },
+  {
     "id": "mistralai-mistral-large-3-675b",
     "name": "Mistral Large 3 675B",
     "architecture": "moe",
