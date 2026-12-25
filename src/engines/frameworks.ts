@@ -22,13 +22,7 @@ import type { OptimizerType } from './types'
  * - tgi: HuggingFace Text Generation Inference
  */
 export type FrameworkPreset =
-  | 'none'
-  | 'deepspeed-zero1'
-  | 'deepspeed-zero2'
-  | 'deepspeed-zero3'
-  | 'unsloth'
-  | 'vllm'
-  | 'tgi'
+  'none' | 'deepspeed-zero1' | 'deepspeed-zero2' | 'deepspeed-zero3' | 'unsloth' | 'vllm' | 'tgi'
 
 /**
  * DeepSpeed ZeRO optimization stages
