@@ -38,7 +38,6 @@
     "zustand": "^5.1.1"
   },
   "overrides": {
-    "image-size": "^2.0.4",
     "workbox-build": {
       "glob": "^14.0.9"
     }
